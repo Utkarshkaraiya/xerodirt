@@ -117,8 +117,8 @@ export default function Footer() {
                 <FaPhoneAlt />
               </span>
 
-              <a href="tel:+918467942643">
-                +91 84679 42643
+              <a href="tel:+917965597219">
+                +91 79655 97219
               </a>
             </div>
 
