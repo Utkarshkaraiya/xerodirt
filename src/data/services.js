@@ -840,7 +840,7 @@ export const testimonials = [
 export const faqs = [
   {
     question: 'How do I book a cleaning service?',
-    answer: 'You can book our services directly through our website by clicking the "Book Now" button, or reach us via WhatsApp at +91 7559337336. Simply choose your service, select a convenient time, and we\'ll handle the rest!',
+    answer: 'You can book our services directly through our website by clicking the "Book Now" button, or reach us via WhatsApp at +91 7558597336. Simply choose your service, select a convenient time, and we\'ll handle the rest!',
   },
   {
     question: 'What areas in Pune do you serve?',

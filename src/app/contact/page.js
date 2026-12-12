@@ -7,7 +7,7 @@ export default function ContactPage() {
   const handleSubmit = (e) => {
     e.preventDefault();
     const text = `Hi Xerodirt!\n\nName: ${formData.name}\nPhone: ${formData.phone}\nMessage: ${formData.message}`;
-    window.open(`https://wa.me/917559337336?text=${encodeURIComponent(text)}`, '_blank');
+    window.open(`https://wa.me/917558597336?text=${encodeURIComponent(text)}`, '_blank');
   };
 
   return (
@@ -38,7 +38,7 @@ export default function ContactPage() {
                 <div className="contact-info-card">
                   <div className="contact-info-card-icon">💬</div>
                   <h4>WhatsApp</h4>
-                  <p><a href="https://wa.me/917559337336" target="_blank" rel="noopener noreferrer">+91 75593 37336</a></p>
+                  <p><a href="https://wa.me/917558597336" target="_blank" rel="noopener noreferrer">+91 75585 97336</a></p>
                 </div>
                 <div className="contact-info-card">
                   <div className="contact-info-card-icon">📧</div>

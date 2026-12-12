@@ -360,7 +360,7 @@ export default function HomePage() {
             <p>Book your professional cleaning service today and experience the Xerodirt difference.</p>
             <div className="cta-buttons">
               <Link href="/book" className="btn btn-primary btn-lg">Book Now →</Link>
-              <a href="https://wa.me/917559337336?text=Hi%20Xerodirt!%20I%20would%20like%20to%20know%20more%20about%20your%20services." target="_blank" rel="noopener noreferrer" className="btn btn-outline-white btn-lg">
+              <a href="https://wa.me/917558597336?text=Hi%20Xerodirt!%20I%20would%20like%20to%20know%20more%20about%20your%20services." target="_blank" rel="noopener noreferrer" className="btn btn-outline-white btn-lg">
                 💬 WhatsApp Us
               </a>
             </div>

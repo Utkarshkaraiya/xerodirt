@@ -30,7 +30,7 @@ export default function Footer() {
 
 
               <a
-                href="https://wa.me/917559337336"
+                href="https://wa.me/917558597336"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
@@ -128,11 +128,11 @@ export default function Footer() {
               </span>
 
               <a
-                href="https://wa.me/917559337336"
+                href="https://wa.me/917558597336"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                +91 75593 37336
+                +91 75585 97336
               </a>
             </div>
 

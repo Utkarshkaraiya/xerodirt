@@ -192,7 +192,7 @@ export default async function BlogPostPage({ params }) {
                     Book a Service →
                   </Link>
                   <a
-                    href="https://wa.me/917559337336?text=Hi%20Xerodirt!%20I%20read%20your%20blog%20and%20need%20help."
+                    href="https://wa.me/917558597336?text=Hi%20Xerodirt!%20I%20read%20your%20blog%20and%20need%20help."
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn btn-secondary btn-sm"

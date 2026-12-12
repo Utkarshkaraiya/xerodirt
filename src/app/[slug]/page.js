@@ -87,7 +87,7 @@ export default async function LandingPage({ params }) {
       '@type': 'LocalBusiness',
       name: 'Xerodirt',
       image: '/images/mainimg.png',
-      telephone: '+917559337336',
+      telephone: '+917558597336',
       address: {
         '@type': 'PostalAddress',
         addressLocality: page.areaName,
