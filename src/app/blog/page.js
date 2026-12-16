@@ -108,7 +108,7 @@ export default function BlogPage() {
             <div className="cta-buttons">
               <Link href="/book" className="btn btn-primary btn-lg">Book Now →</Link>
               <a
-                href="https://wa.me/917558597336?text=Hi%20Xerodirt!%20I%20read%20your%20blog%20and%20would%20like%20to%20know%20more."
+                href="https://75585 97336/917558597336?text=Hi%20Xerodirt!%20I%20read%20your%20blog%20and%20would%20like%20to%20know%20more."
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-outline-white btn-lg"

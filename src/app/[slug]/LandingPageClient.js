@@ -293,14 +293,14 @@ export default function LandingPageClient({ page, relatedAreaPages, relatedServi
             <p>Book now and experience the Xerodirt difference — starting at just ₹{page.startingPrice}.</p>
             <div className="cta-buttons">
               <Link href="/book" className="btn btn-primary btn-lg">Book Now →</Link>
-              <a
+              {/*<a
                 href={`https://wa.me/917558597336?text=Hi%20Xerodirt!%20I%20need%20${encodeURIComponent(page.serviceName)}%20in%20${encodeURIComponent(page.areaName)}.`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-outline-white btn-lg"
               >
                 💬 WhatsApp Us
-              </a>
+              </a>*/}
             </div>
           </div>
         </div>

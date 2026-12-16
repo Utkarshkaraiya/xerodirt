@@ -1103,7 +1103,7 @@ ol {
   border-radius: 50%;
   background: #25D366;
   color: white;
-  display: flex;
+  display: none !important;
   align-items: center;
   justify-content: center;
   font-size: 1.8rem;

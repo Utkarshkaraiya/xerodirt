@@ -73,6 +73,9 @@ export default function RootLayout({ children }) {
         </noscript>
         {/* End Meta Pixel Code */}
 
+
+            <script src="https://app.agentive.co.in/widget/cmuqzlbz3001306l4wgqr5hop.js"></script>
+
       </body>
     </html>
   );
