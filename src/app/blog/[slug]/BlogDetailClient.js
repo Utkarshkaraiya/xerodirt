@@ -42,6 +42,7 @@ export default function BlogDetailClient({ post }) {
           </svg>
           WhatsApp
         </a>
+        
         <a
           href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`}
           target="_blank"
@@ -94,6 +95,6 @@ export default function BlogDetailClient({ post }) {
           {copied ? 'Copied! ✓' : 'Copy Link'}
         </button>
       </div>
-    </div>
+    
   );
 }
