@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useId, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ConfirmationResult,
   GoogleAuthProvider,
@@ -25,6 +25,8 @@ interface FirebaseAuthCardProps {
   user: User | null;
   authLoading?: boolean;
   defaultPhone?: string;
+  useExternalPhone?: boolean;
+  onChangeNumberRequest?: () => void;
   title?: string;
   subtitle?: string;
   compact?: boolean;
@@ -72,14 +74,13 @@ export default function FirebaseAuthCard({
   user,
   authLoading = false,
   defaultPhone = "",
+  useExternalPhone = false,
+  onChangeNumberRequest,
   title = "Sign in to pay securely online",
   subtitle = "Verify with Phone OTP or Google to link this booking to your XeroDirt account.",
   compact = false,
   onAuthError,
 }: FirebaseAuthCardProps) {
-  const reactId = useId().replace(/:/g, "");
-  const recaptchaContainerId = `xd-recaptcha-${reactId}`;
-
   const [mode, setMode] = useState<"phone" | "google">("phone");
   const [phoneInput, setPhoneInput] = useState<string>(
     extractLocal10Digits(defaultPhone)
@@ -95,13 +96,26 @@ export default function FirebaseAuthCard({
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const recaptchaRef = useRef<RecaptchaVerifier | null>(null);
+  const recaptchaHostRef = useRef<HTMLDivElement | null>(null);
+
+  const prevDefaultPhoneRef = useRef<string>(extractLocal10Digits(defaultPhone));
+  const externalDigits = extractLocal10Digits(defaultPhone);
 
   useEffect(() => {
     const cleaned = extractLocal10Digits(defaultPhone);
-    if (cleaned && !phoneInput && !confirmationResult) {
-      setPhoneInput(cleaned);
+    if (cleaned !== prevDefaultPhoneRef.current) {
+      prevDefaultPhoneRef.current = cleaned;
+      if (!confirmationResult) {
+        setPhoneInput(cleaned);
+      } else if (useExternalPhone) {
+        setConfirmationResult(null);
+        setOtpInput("");
+        setStatusMessage(null);
+        setError(null);
+        onAuthError?.(null);
+      }
     }
-  }, [defaultPhone, phoneInput, confirmationResult]);
+  }, [defaultPhone, confirmationResult, useExternalPhone, onAuthError]);
 
   const setErrorBoth = (msg: string | null) => {
     setError(msg);
@@ -117,6 +131,9 @@ export default function FirebaseAuthCard({
       }
       recaptchaRef.current = null;
     }
+    if (recaptchaHostRef.current) {
+      recaptchaHostRef.current.innerHTML = "";
+    }
   };
 
   useEffect(() => {
@@ -128,7 +145,17 @@ export default function FirebaseAuthCard({
   const getOrCreateRecaptcha = () => {
     const auth = getClientAuth();
     clearRecaptcha();
-    const verifier = new RecaptchaVerifier(auth, recaptchaContainerId, {
+    const host = recaptchaHostRef.current;
+    if (!host) {
+      throw new Error(
+        "Unable to initialize security verification. Please refresh and try again."
+      );
+    }
+    // Always mount reCAPTCHA on a brand-new element so retries / Resend OTP / HMR
+    // never hit "reCAPTCHA has already been rendered in this element".
+    const container = document.createElement("div");
+    host.appendChild(container);
+    const verifier = new RecaptchaVerifier(auth, container, {
       size: "invisible",
     });
     recaptchaRef.current = verifier;
@@ -139,9 +166,18 @@ export default function FirebaseAuthCard({
     setErrorBoth(null);
     setStatusMessage(null);
 
-    const digits = extractLocal10Digits(phoneInput);
+    const digits = extractLocal10Digits(
+      useExternalPhone ? defaultPhone : phoneInput
+    );
     if (!/^\d{10}$/.test(digits)) {
-      setErrorBoth("Please enter a valid 10-digit mobile number.");
+      setErrorBoth(
+        useExternalPhone
+          ? "Please enter a valid 10-digit mobile number above first."
+          : "Please enter a valid 10-digit mobile number."
+      );
+      if (useExternalPhone) {
+        onChangeNumberRequest?.();
+      }
       return;
     }
 
@@ -322,45 +358,79 @@ export default function FirebaseAuthCard({
       {mode === "phone" ? (
         <div className="mt-3 space-y-2.5">
           {!confirmationResult ? (
-            <div className="flex flex-col gap-2 sm:flex-row">
-              <div className="flex h-10 flex-1 items-center rounded-xl border border-[#202520]/15 bg-white px-3 focus-within:border-[#174C38]">
-                <span className="mr-2 border-r border-[#202520]/10 pr-2 text-xs font-semibold text-[#777D77]">
-                  +91
-                </span>
-                <input
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={10}
-                  value={phoneInput}
-                  onChange={(e) =>
-                    setPhoneInput(e.target.value.replace(/\D/g, "").slice(0, 10))
-                  }
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleSendOtp();
-                    }
-                  }}
-                  placeholder="10-digit mobile number"
-                  className="w-full bg-transparent text-xs font-medium text-[#202520] placeholder:text-[#777D77] focus:outline-none"
-                />
+            useExternalPhone ? (
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-xs font-medium text-[#202520]">
+                  {/^\d{10}$/.test(externalDigits) ? (
+                    <>
+                      Send OTP to{" "}
+                      <span className="font-bold text-[#174C38]">
+                        +91 {externalDigits}
+                      </span>
+                    </>
+                  ) : (
+                    <span className="text-[#777D77]">
+                      Enter your 10-digit mobile number above to receive OTP.
+                    </span>
+                  )}
+                </p>
+                <button
+                  type="button"
+                  onClick={handleSendOtp}
+                  disabled={sendingOtp}
+                  className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#174C38] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#113A2A] disabled:opacity-60"
+                >
+                  {sendingOtp ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    "Send OTP"
+                  )}
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={handleSendOtp}
-                disabled={sendingOtp}
-                className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#174C38] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#113A2A] disabled:opacity-60"
-              >
-                {sendingOtp ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Sending...
-                  </>
-                ) : (
-                  "Send OTP"
-                )}
-              </button>
-            </div>
+            ) : (
+              <div className="flex flex-col gap-2 sm:flex-row">
+                <div className="flex h-10 flex-1 items-center rounded-xl border border-[#202520]/15 bg-white px-3 focus-within:border-[#174C38]">
+                  <span className="mr-2 border-r border-[#202520]/10 pr-2 text-xs font-semibold text-[#777D77]">
+                    +91
+                  </span>
+                  <input
+                    type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
+                    value={phoneInput}
+                    onChange={(e) =>
+                      setPhoneInput(e.target.value.replace(/\D/g, "").slice(0, 10))
+                    }
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleSendOtp();
+                      }
+                    }}
+                    placeholder="10-digit mobile number"
+                    className="w-full bg-transparent text-xs font-medium text-[#202520] placeholder:text-[#777D77] focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSendOtp}
+                  disabled={sendingOtp}
+                  className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#174C38] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#113A2A] disabled:opacity-60"
+                >
+                  {sendingOtp ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    "Send OTP"
+                  )}
+                </button>
+              </div>
+            )
           ) : (
             <div className="space-y-2">
               <div className="flex flex-col gap-2 sm:flex-row">
@@ -405,6 +475,9 @@ export default function FirebaseAuthCard({
                     setOtpInput("");
                     setStatusMessage(null);
                     setErrorBoth(null);
+                    if (useExternalPhone) {
+                      onChangeNumberRequest?.();
+                    }
                   }}
                   className="cursor-pointer font-medium text-[#777D77] underline hover:text-[#202520]"
                 >
@@ -479,8 +552,8 @@ export default function FirebaseAuthCard({
         </div>
       )}
 
-      {/* Invisible reCAPTCHA mount target */}
-      <div id={recaptchaContainerId} />
+      {/* Invisible reCAPTCHA mount host (fresh child element created per verifier) */}
+      <div ref={recaptchaHostRef} />
     </div>
   );
 }

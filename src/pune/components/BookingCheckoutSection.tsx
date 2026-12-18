@@ -162,6 +162,7 @@ export default function BookingCheckoutSection({
     useState<BookingConfirmation | null>(null);
   const [copiedPin, setCopiedPin] = useState(false);
 
+  const phoneInputRef = useRef<HTMLInputElement | null>(null);
   const idempotencyRef = useRef<{ fingerprint: string; id: string } | null>(
     null
   );
@@ -277,7 +278,7 @@ export default function BookingCheckoutSection({
       : effectivePaymentMode === "advance"
         ? paymentOptions.advanceRemainingBalance
         : baseTotal;
-  const requiresAuthForSubmit = effectivePaymentMode !== "pay_after_service";
+  const requiresAuthForSubmit = true;
 
   const handleSelectService = (svcId: ServiceId) => {
     onServiceChange(svcId);
@@ -422,7 +423,7 @@ export default function BookingCheckoutSection({
 
     if (requiresAuthForSubmit && !authUser) {
       setFormError(
-        "Please sign in with Phone OTP or Google in the Order Summary panel to pay online."
+        "Please sign in with Phone OTP or Google in step 5 (Your Contact & Address Details) to complete your booking."
       );
       return;
     }
@@ -1128,6 +1129,7 @@ export default function BookingCheckoutSection({
                       Mobile Number (10 digits) *
                     </label>
                     <input
+                      ref={phoneInputRef}
                       id="xd-phone"
                       type="tel"
                       required
@@ -1135,6 +1137,19 @@ export default function BookingCheckoutSection({
                       onChange={(e) => setCustomerPhone(e.target.value)}
                       placeholder="98XXXXXXXX"
                       className="h-11 w-full rounded-xl border border-[#202520]/15 bg-[#F8F7F1] px-3.5 text-sm text-[#202520] focus:border-[#174C38] focus:bg-white focus:outline-none"
+                    />
+                  </div>
+                  {/* Firebase Sign-In Card (required for all bookings) */}
+                  <div className="sm:col-span-2">
+                    <FirebaseAuthCard
+                      user={authUser}
+                      authLoading={authLoading}
+                      defaultPhone={customerPhone}
+                      useExternalPhone
+                      onChangeNumberRequest={() => phoneInputRef.current?.focus()}
+                      compact
+                      title="Sign in required to complete your booking"
+                      subtitle="Verify with Phone OTP (sent to your number above) or Google to securely link your booking."
                     />
                   </div>
                   <div className="sm:col-span-2">
@@ -1469,20 +1484,6 @@ export default function BookingCheckoutSection({
                     </div>
                   )}
                 </div>
-
-                {/* Firebase Sign-In Card (shown for Online Payment or when signed in) */}
-                {(requiresAuthForSubmit || authUser) && (
-                  <div className="mt-4">
-                    <FirebaseAuthCard
-                      user={authUser}
-                      authLoading={authLoading}
-                      defaultPhone={customerPhone}
-                      compact
-                      title="Sign in required for PhonePe payment"
-                      subtitle="Verify with Phone OTP or Google to securely link your order and payment."
-                    />
-                  </div>
-                )}
 
                 {formError && (
                   <div
