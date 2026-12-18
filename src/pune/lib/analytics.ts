@@ -37,6 +37,8 @@ export interface AnalyticsPayload {
   date?: string;
   timeSlot?: string;
   transactionId?: string;
+  paymentMode?: string;
+  paymentType?: string;
   isSimulated?: boolean;
 }
 

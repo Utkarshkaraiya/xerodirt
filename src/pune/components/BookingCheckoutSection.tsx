@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import { onAuthStateChanged, User } from "firebase/auth";
 import {
   Check,
   MapPin,
@@ -14,9 +15,29 @@ import {
   AlertCircle,
   CheckCircle2,
   Sparkles,
+  CreditCard,
+  Crown,
+  Tag,
+  Lock,
 } from "lucide-react";
 import { CityConfig, ServiceId, ServicePackage } from "@/pune/types/booking";
 import { trackEvent } from "@/pune/lib/analytics";
+import { getClientAuth } from "@/pune/lib/firebase";
+import FirebaseAuthCard from "@/pune/components/FirebaseAuthCard";
+import {
+  CreatedOrderResult,
+  DEFAULT_ONLINE_DISCOUNT,
+  DEFAULT_PAYMENT_RULES,
+  PaymentConfigBundle,
+  SelectedPaymentMode,
+  buildPaymentCallbackUrl,
+  computePaymentOptionsSummary,
+  createFirestoreOrder,
+  extractLocal10Digits,
+  fetchPaymentConfig,
+  initiatePhonePePayment,
+  savePendingPayment,
+} from "@/pune/lib/payments";
 
 interface BookingCheckoutSectionProps {
   city: CityConfig;
@@ -120,6 +141,20 @@ export default function BookingCheckoutSection({
 
   const [formError, setFormError] = useState<string | null>(null);
 
+  const [authUser, setAuthUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  const [paymentConfig, setPaymentConfig] = useState<PaymentConfigBundle>({
+    paymentRules: DEFAULT_PAYMENT_RULES,
+    onlineDiscount: DEFAULT_ONLINE_DISCOUNT,
+  });
+  const [paymentConfigLoading, setPaymentConfigLoading] = useState(true);
+  const [selectedPaymentMode, setSelectedPaymentMode] =
+    useState<SelectedPaymentMode>("full");
+  const [processingLabel, setProcessingLabel] = useState<string>(
+    "Confirming Booking..."
+  );
+
   const [checkoutStage, setCheckoutStage] = useState<
     "configure" | "processing" | "confirmed"
   >("configure");
@@ -130,6 +165,59 @@ export default function BookingCheckoutSection({
   const idempotencyRef = useRef<{ fingerprint: string; id: string } | null>(
     null
   );
+  const pendingOrderRef = useRef<{
+    fingerprint: string;
+    order: CreatedOrderResult;
+  } | null>(null);
+
+  // Subscribe to Firebase Auth state
+  useEffect(() => {
+    let unsubscribe: (() => void) | undefined;
+    try {
+      const auth = getClientAuth();
+      unsubscribe = onAuthStateChanged(auth, (user) => {
+        setAuthUser(user);
+        setAuthLoading(false);
+        if (user) {
+          if (user.phoneNumber) {
+            const digits = extractLocal10Digits(user.phoneNumber);
+            if (digits) {
+              setCustomerPhone((prev) => prev || digits);
+            }
+          }
+          if (user.displayName) {
+            setCustomerName((prev) => prev || user.displayName || "");
+          }
+          if (user.email) {
+            setCustomerEmail((prev) => prev || user.email || "");
+          }
+        }
+      });
+    } catch {
+      setAuthLoading(false);
+    }
+    return () => {
+      unsubscribe?.();
+    };
+  }, []);
+
+  // Load dynamic payment rules and online discount config from Firestore
+  useEffect(() => {
+    let active = true;
+    fetchPaymentConfig()
+      .then((config) => {
+        if (active) setPaymentConfig(config);
+      })
+      .catch(() => {
+        // Fallback defaults already set
+      })
+      .finally(() => {
+        if (active) setPaymentConfigLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Derive active package cleanly without setState in useEffect
   const selectedPackage: ServicePackage =
@@ -138,11 +226,58 @@ export default function BookingCheckoutSection({
     currentService.packages[0];
 
   const additionalCharges = 0;
-  const discount = 0;
-  const finalPayable = Math.max(
-    0,
-    selectedPackage.price + additionalCharges - discount
+  const baseTotal = Math.max(0, selectedPackage.price + additionalCharges);
+
+  const paymentOptions = useMemo(
+    () =>
+      computePaymentOptionsSummary(
+        baseTotal,
+        [
+          currentService.id,
+          currentService.name,
+          selectedPackage.id,
+          selectedPackage.name,
+        ],
+        paymentConfig
+      ),
+    [
+      baseTotal,
+      currentService.id,
+      currentService.name,
+      selectedPackage.id,
+      selectedPackage.name,
+      paymentConfig,
+    ]
   );
+
+  // Derive valid effective payment mode from rules + user choice
+  const effectivePaymentMode: SelectedPaymentMode = useMemo(() => {
+    if (!paymentOptions.onlineAllowed) return "pay_after_service";
+    if (selectedPaymentMode === "advance" && !paymentOptions.advanceAllowed) {
+      return "full";
+    }
+    return selectedPaymentMode;
+  }, [paymentOptions.onlineAllowed, paymentOptions.advanceAllowed, selectedPaymentMode]);
+
+  const appliedDiscount =
+    effectivePaymentMode === "full" ? paymentOptions.fullDiscountAmount : 0;
+  const finalPayable =
+    effectivePaymentMode === "full"
+      ? paymentOptions.fullPayableAmount
+      : baseTotal;
+  const dueNowAmount =
+    effectivePaymentMode === "full"
+      ? paymentOptions.fullPayableAmount
+      : effectivePaymentMode === "advance"
+        ? paymentOptions.advanceAmount
+        : 0;
+  const remainingAfterCheckout =
+    effectivePaymentMode === "full"
+      ? 0
+      : effectivePaymentMode === "advance"
+        ? paymentOptions.advanceRemainingBalance
+        : baseTotal;
+  const requiresAuthForSubmit = effectivePaymentMode !== "pay_after_service";
 
   const handleSelectService = (svcId: ServiceId) => {
     onServiceChange(svcId);
@@ -269,11 +404,26 @@ export default function BookingCheckoutSection({
     }
     const cleanPincode = pincode.trim();
     if (cleanPincode && !/^\d{6}$/.test(cleanPincode)) {
-      setFormError("Please enter a valid 6-digit PIN code or leave it blank.");
+      setFormError("Please enter a valid 6-digit PIN code.");
       return;
     }
     if (!selectedDate) {
       setFormError("Please select a preferred booking date.");
+      return;
+    }
+
+    const useFirestoreFlow =
+      effectivePaymentMode !== "pay_after_service" || Boolean(authUser);
+
+    if (useFirestoreFlow && !/^\d{6}$/.test(cleanPincode)) {
+      setFormError("Please enter a 6-digit PIN code to complete your booking.");
+      return;
+    }
+
+    if (requiresAuthForSubmit && !authUser) {
+      setFormError(
+        "Please sign in with Phone OTP or Google in the Order Summary panel to pay online."
+      );
       return;
     }
 
@@ -285,7 +435,206 @@ export default function BookingCheckoutSection({
       selectedSlot,
       cleanPhone,
       addressLine.trim().toLowerCase(),
+      cleanPincode,
+      effectivePaymentMode,
+      authUser?.uid || "guest",
     ].join("|");
+
+    trackEvent("initiate_checkout", {
+      city: city.name,
+      serviceId: currentService.id,
+      packageId: selectedPackage.id,
+      value: dueNowAmount || baseTotal,
+      paymentMode: effectivePaymentMode,
+    });
+
+    // === ONLINE PAYMENT FLOW (PhonePe via Firestore order + Cloud Function) ===
+    if (effectivePaymentMode !== "pay_after_service") {
+      setCheckoutStage("processing");
+      setProcessingLabel("Creating your booking...");
+
+      try {
+        let fullAddress = addressLine.trim();
+        if (
+          matchedArea &&
+          !fullAddress.toLowerCase().includes(matchedArea.toLowerCase())
+        ) {
+          fullAddress = `${fullAddress}, ${matchedArea}`;
+        }
+        if (cleanPincode && !fullAddress.includes(cleanPincode)) {
+          fullAddress = `${fullAddress} - ${cleanPincode}`;
+        }
+
+        const noteParts: string[] = [];
+        if (notes.trim()) noteParts.push(notes.trim());
+        if (customerEmail.trim()) {
+          noteParts.push(`Invoice email: ${customerEmail.trim()}`);
+        }
+        noteParts.push(`Booked via website (${city.name} landing page)`);
+
+        let createdOrder: CreatedOrderResult;
+        if (
+          pendingOrderRef.current &&
+          pendingOrderRef.current.fingerprint === fingerprint
+        ) {
+          createdOrder = pendingOrderRef.current.order;
+        } else {
+          createdOrder = await createFirestoreOrder({
+            city: city.id,
+            customerName: customerName.trim(),
+            customerPhone: cleanPhone,
+            customerAddress: fullAddress,
+            pincode: cleanPincode,
+            services: [
+              {
+                name: selectedPackage.name,
+                price: selectedPackage.price,
+                quantity: 1,
+              },
+            ],
+            totalPrice: baseTotal,
+            notes: noteParts.join(" | "),
+            preferredSlot: selectedSlot,
+            scheduledDate: selectedDate,
+            paymentType:
+              effectivePaymentMode === "full"
+                ? "full_online"
+                : "partial_advance",
+          });
+          pendingOrderRef.current = { fingerprint, order: createdOrder };
+        }
+
+        setProcessingLabel("Redirecting to PhonePe...");
+
+        const redirectUrl = buildPaymentCallbackUrl({
+          orderId: createdOrder.orderId,
+          city: city.id,
+        });
+
+        const initRes = await initiatePhonePePayment({
+          orderId: createdOrder.orderId,
+          paymentChoice: effectivePaymentMode,
+          redirectUrl,
+        });
+
+        const merchantTransactionId = initRes.merchantTransactionId || "";
+        const amountToCharge =
+          typeof initRes.amount === "number" ? initRes.amount : dueNowAmount;
+
+        savePendingPayment({
+          orderId: createdOrder.orderId,
+          merchantTransactionId,
+          paymentChoice: effectivePaymentMode,
+          amount: amountToCharge,
+          totalOrderAmount: baseTotal,
+          discountAmount: appliedDiscount,
+          remainingBalanceAfterPayment:
+            effectivePaymentMode === "full"
+              ? 0
+              : Math.max(0, baseTotal - amountToCharge),
+          city: city.id,
+          cityLabel: city.name,
+          serviceName: currentService.name,
+          packageName: selectedPackage.name,
+          scheduledDate: selectedDate,
+          preferredSlot: selectedSlot,
+          matchedArea,
+          completionPin: createdOrder.completionPin,
+          createdAt: Date.now(),
+        });
+
+        window.location.href = initRes.redirectUrl!;
+      } catch (err) {
+        setCheckoutStage("configure");
+        const message =
+          err instanceof Error
+            ? err.message
+            : "We couldn't start your online payment. Please try again.";
+        setFormError(message);
+      }
+      return;
+    }
+
+    // === PAY AFTER SERVICE (Signed-in -> Firestore order, Guest -> /api/bookings) ===
+    setCheckoutStage("processing");
+    setProcessingLabel("Confirming Booking...");
+
+    if (authUser) {
+      try {
+        let fullAddress = addressLine.trim();
+        if (
+          matchedArea &&
+          !fullAddress.toLowerCase().includes(matchedArea.toLowerCase())
+        ) {
+          fullAddress = `${fullAddress}, ${matchedArea}`;
+        }
+        if (cleanPincode && !fullAddress.includes(cleanPincode)) {
+          fullAddress = `${fullAddress} - ${cleanPincode}`;
+        }
+
+        const noteParts: string[] = [];
+        if (notes.trim()) noteParts.push(notes.trim());
+        if (customerEmail.trim()) {
+          noteParts.push(`Invoice email: ${customerEmail.trim()}`);
+        }
+        noteParts.push(`Booked via website (${city.name} landing page)`);
+
+        const createdOrder = await createFirestoreOrder({
+          city: city.id,
+          customerName: customerName.trim(),
+          customerPhone: cleanPhone,
+          customerAddress: fullAddress,
+          pincode: cleanPincode,
+          services: [
+            {
+              name: selectedPackage.name,
+              price: selectedPackage.price,
+              quantity: 1,
+            },
+          ],
+          totalPrice: baseTotal,
+          notes: noteParts.join(" | "),
+          preferredSlot: selectedSlot,
+          scheduledDate: selectedDate,
+          paymentType: "pay_after_service",
+        });
+
+        const confirmed: BookingConfirmation = {
+          orderId: createdOrder.orderId,
+          customerId: createdOrder.customerId,
+          isNewAccount: false,
+          completionPin: createdOrder.completionPin,
+          status: createdOrder.status,
+          city: createdOrder.city,
+          totalPrice: createdOrder.totalPrice,
+          source: "website-firestore",
+        };
+
+        setBookingResult(confirmed);
+        setCopiedPin(false);
+        pendingOrderRef.current = null;
+        setCheckoutStage("confirmed");
+
+        trackEvent("purchase", {
+          city: city.name,
+          serviceId: currentService.id,
+          serviceName: currentService.name,
+          packageId: selectedPackage.id,
+          packageName: selectedPackage.name,
+          value: confirmed.totalPrice,
+          transactionId: confirmed.orderId,
+          isSimulated: false,
+        });
+      } catch (err) {
+        setCheckoutStage("configure");
+        setFormError(
+          err instanceof Error
+            ? err.message
+            : "We couldn't confirm your booking right now. Please try again."
+        );
+      }
+      return;
+    }
 
     if (
       !idempotencyRef.current ||
@@ -296,15 +645,6 @@ export default function BookingCheckoutSection({
         id: createExternalBookingId(),
       };
     }
-
-    trackEvent("initiate_checkout", {
-      city: city.name,
-      serviceId: currentService.id,
-      packageId: selectedPackage.id,
-      value: finalPayable,
-    });
-
-    setCheckoutStage("processing");
 
     try {
       const response = await fetch("/api/bookings", {
@@ -347,7 +687,7 @@ export default function BookingCheckoutSection({
         status: data.status || "pending",
         city: data.city || city.id,
         totalPrice:
-          typeof data.totalPrice === "number" ? data.totalPrice : finalPayable,
+          typeof data.totalPrice === "number" ? data.totalPrice : baseTotal,
         source: data.source,
       };
 
@@ -394,6 +734,7 @@ export default function BookingCheckoutSection({
     setCopiedPin(false);
     setFormError(null);
     idempotencyRef.current = null;
+    pendingOrderRef.current = null;
   };
 
   return (
@@ -410,7 +751,7 @@ export default function BookingCheckoutSection({
             Your Cleaner Home Starts With One Booking.
           </h2>
           <p className="mt-2.5 text-sm text-[#777D77] sm:text-base">
-            Transparent pricing, instant slot selection, and pay after service.
+            Transparent pricing, instant slot selection, and secure online or pay-after-service options.
           </p>
         </div>
 
@@ -838,7 +1179,7 @@ export default function BookingCheckoutSection({
                       htmlFor="xd-pincode"
                       className="mb-1.5 block text-xs font-semibold text-[#202520]"
                     >
-                      PIN Code (Optional)
+                      PIN Code {requiresAuthForSubmit || authUser ? "*" : "(Optional)"}
                     </label>
                     <input
                       id="xd-pincode"
@@ -936,30 +1277,212 @@ export default function BookingCheckoutSection({
                       &#8377;{additionalCharges}
                     </span>
                   </div>
+                  {appliedDiscount > 0 && (
+                    <div className="flex justify-between text-[#174C38]">
+                      <span className="inline-flex items-center gap-1 font-medium">
+                        <Tag className="h-3.5 w-3.5" />
+                        {paymentOptions.fullDiscountLabel || "Online Payment Discount"}
+                      </span>
+                      <span className="font-bold">
+                        &#8722;&#8377;{appliedDiscount.toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between border-t border-[#202520]/10 pt-3 text-base font-extrabold text-[#202520]">
-                    <span>Final Payable Amount</span>
+                    <span>
+                      {appliedDiscount > 0 ? "Discounted Order Total" : "Order Total"}
+                    </span>
                     <span className="text-xl text-[#174C38]">
                       &#8377;{finalPayable.toLocaleString("en-IN")}
                     </span>
                   </div>
+                  {effectivePaymentMode === "advance" && (
+                    <div className="space-y-1 rounded-xl bg-[#DCE9DD]/40 px-3 py-2 text-xs">
+                      <div className="flex justify-between font-bold text-[#174C38]">
+                        <span>Pay Now ({paymentOptions.advancePercentage}% Advance)</span>
+                        <span>&#8377;{dueNowAmount.toLocaleString("en-IN")}</span>
+                      </div>
+                      <div className="flex justify-between text-[#202520]/75">
+                        <span>Remaining After Service</span>
+                        <span>
+                          &#8377;{remainingAfterCheckout.toLocaleString("en-IN")}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
-                {/* Payment Mode: Pay After Service */}
-                <div className="mt-6 rounded-2xl border border-[#174C38]/20 bg-[#DCE9DD]/35 p-4">
-                  <div className="flex items-start gap-2.5">
-                    <Wallet className="mt-0.5 h-4 w-4 shrink-0 text-[#174C38]" />
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-wider text-[#174C38]">
-                        Pay After Service
-                      </p>
-                      <p className="mt-0.5 text-xs text-[#202520]/80">
-                        Pay &#8377;0 now. Settle &#8377;
-                        {finalPayable.toLocaleString("en-IN")} via Cash, UPI, or
-                        Card once your cleaning is completed.
-                      </p>
-                    </div>
+                {/* Payment Mode Selector (Dynamic from Firestore app_config) */}
+                <div className="mt-6 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#202520]">
+                      Choose Payment Option
+                    </p>
+                    {paymentConfigLoading && (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#777D77]" />
+                    )}
                   </div>
+
+                  {paymentOptions.onlineAllowed ? (
+                    <div className="space-y-2">
+                      {/* Full Online */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedPaymentMode("full");
+                          setFormError(null);
+                        }}
+                        className={`w-full cursor-pointer rounded-2xl border p-3.5 text-left transition-all ${
+                          effectivePaymentMode === "full"
+                            ? "border-[#174C38] bg-[#DCE9DD]/45 ring-1 ring-[#174C38]"
+                            : "border-[#202520]/12 bg-[#F8F7F1]/60 hover:border-[#174C38]/50"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-start gap-2.5">
+                            <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-[#174C38]" />
+                            <div>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-xs font-bold text-[#202520]">
+                                  Pay Full Online (PhonePe)
+                                </span>
+                                {paymentOptions.isVipPriorityEligible && (
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-[#C7E86B] px-2 py-0.5 text-[10px] font-bold text-[#174C38]">
+                                    <Crown className="h-2.5 w-2.5" />
+                                    VIP Priority
+                                  </span>
+                                )}
+                              </div>
+                              <p className="mt-0.5 text-[11px] text-[#777D77]">
+                                {paymentOptions.fullDiscountAmount > 0
+                                  ? `Includes ₹${paymentOptions.fullDiscountAmount} online discount`
+                                  : "UPI, Cards, NetBanking via PhonePe"}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm font-extrabold text-[#174C38]">
+                              &#8377;
+                              {paymentOptions.fullPayableAmount.toLocaleString("en-IN")}
+                            </p>
+                            {paymentOptions.fullDiscountAmount > 0 && (
+                              <p className="text-[10px] text-[#777D77] line-through">
+                                &#8377;{baseTotal.toLocaleString("en-IN")}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+
+                      {/* Advance Deposit */}
+                      {paymentOptions.advanceAllowed && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedPaymentMode("advance");
+                            setFormError(null);
+                          }}
+                          className={`w-full cursor-pointer rounded-2xl border p-3.5 text-left transition-all ${
+                            effectivePaymentMode === "advance"
+                              ? "border-[#174C38] bg-[#DCE9DD]/45 ring-1 ring-[#174C38]"
+                              : "border-[#202520]/12 bg-[#F8F7F1]/60 hover:border-[#174C38]/50"
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-start gap-2.5">
+                              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#174C38]" />
+                              <div>
+                                <p className="text-xs font-bold text-[#202520]">
+                                  Pay {paymentOptions.advancePercentage}% Advance Deposit
+                                </p>
+                                <p className="mt-0.5 text-[11px] text-[#777D77]">
+                                  Pay &#8377;
+                                  {paymentOptions.advanceRemainingBalance.toLocaleString("en-IN")}{" "}
+                                  after service (no online discount)
+                                </p>
+                              </div>
+                            </div>
+                            <p className="text-sm font-extrabold text-[#174C38]">
+                              &#8377;
+                              {paymentOptions.advanceAmount.toLocaleString("en-IN")}
+                            </p>
+                          </div>
+                        </button>
+                      )}
+
+                      {/* Pay After Service */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedPaymentMode("pay_after_service");
+                          setFormError(null);
+                        }}
+                        className={`w-full cursor-pointer rounded-2xl border p-3.5 text-left transition-all ${
+                          effectivePaymentMode === "pay_after_service"
+                            ? "border-[#174C38] bg-[#DCE9DD]/45 ring-1 ring-[#174C38]"
+                            : "border-[#202520]/12 bg-[#F8F7F1]/60 hover:border-[#174C38]/50"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-start gap-2.5">
+                            <Wallet className="mt-0.5 h-4 w-4 shrink-0 text-[#174C38]" />
+                            <div>
+                              <p className="text-xs font-bold text-[#202520]">
+                                Pay After Service
+                              </p>
+                              <p className="mt-0.5 text-[11px] text-[#777D77]">
+                                Cash, UPI, or Card after cleaning is complete
+                              </p>
+                            </div>
+                          </div>
+                          <p className="text-sm font-extrabold text-[#174C38]">
+                            &#8377;0 now
+                          </p>
+                        </div>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl border border-[#174C38]/20 bg-[#DCE9DD]/35 p-4">
+                      <div className="flex items-start gap-2.5">
+                        <Wallet className="mt-0.5 h-4 w-4 shrink-0 text-[#174C38]" />
+                        <div>
+                          <p className="text-xs font-bold uppercase tracking-wider text-[#174C38]">
+                            Pay After Service
+                          </p>
+                          <p className="mt-0.5 text-xs text-[#202520]/80">
+                            Pay &#8377;0 now. Settle &#8377;
+                            {baseTotal.toLocaleString("en-IN")} via Cash, UPI, or
+                            Card once your cleaning is completed.
+                          </p>
+                          {paymentConfig.paymentRules.enabled && (
+                            <p className="mt-1.5 text-[11px] text-[#777D77]">
+                              Online payment via PhonePe is available for orders of
+                              &#8377;
+                              {paymentConfig.paymentRules.minOnlinePaymentThreshold.toLocaleString(
+                                "en-IN"
+                              )}{" "}
+                              or more.
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
+
+                {/* Firebase Sign-In Card (shown for Online Payment or when signed in) */}
+                {(requiresAuthForSubmit || authUser) && (
+                  <div className="mt-4">
+                    <FirebaseAuthCard
+                      user={authUser}
+                      authLoading={authLoading}
+                      defaultPhone={customerPhone}
+                      compact
+                      title="Sign in required for PhonePe payment"
+                      subtitle="Verify with Phone OTP or Google to securely link your order and payment."
+                    />
+                  </div>
+                )}
 
                 {formError && (
                   <div
@@ -979,7 +1502,18 @@ export default function BookingCheckoutSection({
                   {checkoutStage === "processing" ? (
                     <>
                       <Loader2 className="h-5 w-5 animate-spin" />
-                      Confirming Booking...
+                      {processingLabel}
+                    </>
+                  ) : effectivePaymentMode === "full" ? (
+                    <>
+                      <CreditCard className="h-5 w-5" />
+                      Pay &#8377;{dueNowAmount.toLocaleString("en-IN")} via PhonePe
+                    </>
+                  ) : effectivePaymentMode === "advance" ? (
+                    <>
+                      <Lock className="h-5 w-5" />
+                      Pay &#8377;{dueNowAmount.toLocaleString("en-IN")} Advance via
+                      PhonePe
                     </>
                   ) : (
                     <>
@@ -992,8 +1526,9 @@ export default function BookingCheckoutSection({
                 <div className="mt-4 flex items-center justify-center gap-1.5 text-center text-[11px] text-[#777D77]">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#174C38]" />
                   <span>
-                    No advance payment required — instant confirmation with
-                    completion PIN.
+                    {effectivePaymentMode === "pay_after_service"
+                      ? "No advance payment required — instant confirmation with completion PIN."
+                      : "Secured by PhonePe Standard Checkout V2 — instant payment verification."}
                   </span>
                 </div>
               </div>
