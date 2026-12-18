@@ -17,6 +17,8 @@ module.exports = {
     // Static Pages
     const staticPages = [
       '/',
+      '/pune',
+      '/bangalore',
       '/about',
       '/contact',
       '/blog',
