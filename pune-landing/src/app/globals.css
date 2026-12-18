@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+:root {
+  --bg-ivory: #F8F7F1;
+  --brand-green: #174C38;
+  --brand-green-hover: #113A2A;
+  --soft-sage: #DCE9DD;
+  --accent-lime: #C7E86B;
+  --text-charcoal: #202520;
+  --text-muted: #777D77;
+  --surface-white: #FFFFFF;
+}
+
+@theme inline {
+  --color-ivory: var(--bg-ivory);
+  --color-forest: var(--brand-green);
+  --color-forest-hover: var(--brand-green-hover);
+  --color-sage: var(--soft-sage);
+  --color-lime: var(--accent-lime);
+  --color-charcoal: var(--text-charcoal);
+  --color-muted: var(--text-muted);
+  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-ivory);
+  color: var(--text-charcoal);
+  font-family: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F8F7F1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C5CFC6;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #174C38;
+}
