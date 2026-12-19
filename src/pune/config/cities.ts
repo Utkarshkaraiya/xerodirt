@@ -1,4 +1,182 @@
-import { CityConfig, CityId } from "@/pune/types/booking";
+import { CityConfig, CityId, PackageAddon, ServicePackage } from "@/pune/types/booking";
+
+const EMPTY_FURNITURE_WARNING = "Please empty all furniture before the service.";
+
+const getFurnishedAddons = (windowPrice: number): PackageAddon[] => [
+  { id: "window-tracks", name: "Window & tracks cleaning", price: windowPrice },
+  { id: "chimney-deep", name: "Chimney deep cleaning", price: 299 },
+  { id: "kitchen-exhaust", name: "Kitchen exhaust deep cleaning", price: 99 },
+  {
+    id: "furniture-interior",
+    name: "Furniture interior cleaning",
+    price: 499,
+    note: EMPTY_FURNITURE_WARNING,
+  },
+];
+
+const getUnfurnishedAddons = (windowPrice: number): PackageAddon[] => [
+  { id: "window-tracks", name: "Window & tracks cleaning", price: windowPrice },
+  { id: "chimney-deep", name: "Chimney deep cleaning", price: 299 },
+  {
+    id: "kitchen-interior",
+    name: "Kitchen interior cleaning",
+    price: 499,
+    note: EMPTY_FURNITURE_WARNING,
+  },
+];
+
+const getFurnishedInclusions = (roomsLabel: string, bathLabel: string): string[] => [
+  "Note: Ladder and bucket should be provided by the customer",
+  `Deep cleaning of living room, ${roomsLabel}, kitchen, ${bathLabel} & balcony`,
+  "Floor sweeping, mopping & hand scrubbing machine wherever required",
+  "Dusting of ceilings, fans, switchboards & light fixtures",
+  "Kitchen slab, tiles, sink",
+  "Bathroom deep cleaning including toilet seat, washbasin, taps & tiles",
+  "Side walls, partition glass & stain removal",
+  "Cleaning inside cabinets and drawers (must be emptied beforehand)",
+];
+
+const getUnfurnishedInclusions = (roomsLabel: string, bathLabel: string): string[] => [
+  "Note: Ladder and bucket should be provided by the customer",
+  `Deep cleaning of living room, ${roomsLabel}, kitchen, ${bathLabel} & balcony`,
+  "Floor sweeping, mopping & hand scrubbing machine wherever required",
+  "Dusting of ceilings, fans, switchboards & light fixtures",
+  "Kitchen slab, tiles, sink",
+  "Bathroom deep cleaning including toilet seat, washbasin, taps & tiles",
+  "Side walls, partition glass & stain removal",
+];
+
+const FURNISHED_EXCLUSIONS: string[] = [
+  "Glue, paint stain or sticker removal",
+  "Terrace cleaning or inaccessible areas",
+  "Wet wiping of walls & ceilings",
+  "Window, tracks & mirror cleaning",
+  "Acid damage, permanent stains, or etched surfaces",
+  "Cement and Paint Marks",
+];
+
+const UNFURNISHED_EXCLUSIONS: string[] = [
+  "Furnished interiors and furniture cleaning",
+  ...FURNISHED_EXCLUSIONS,
+];
+
+function createFlatPackages(idPrefix = "flat"): ServicePackage[] {
+  return [
+    {
+      id: `${idPrefix}-1bhk-unfurnished`,
+      name: "1 BHK Flat Cleaning (Unfurnished)",
+      subtitle: "Thorough deep cleaning for unfurnished 1 BHK flats.",
+      price: 1499,
+      originalPrice: 2499,
+      duration: "3 hrs",
+      furnishing: "unfurnished",
+      bhk: "1bhk",
+      scopeNote: "Ladder and bucket should be provided by the customer.",
+      addons: getUnfurnishedAddons(499),
+      inclusions: getUnfurnishedInclusions("bedroom", "bathroom"),
+      exclusions: UNFURNISHED_EXCLUSIONS,
+    },
+    {
+      id: `${idPrefix}-1bhk-furnished`,
+      name: "1 BHK Flat Cleaning (Fully Furnished)",
+      subtitle: "Thorough deep cleaning for fully furnished 1 BHK flats.",
+      price: 2199,
+      originalPrice: 2999,
+      duration: "4 hrs",
+      furnishing: "furnished",
+      bhk: "1bhk",
+      scopeNote: "Ladder and bucket should be provided by the customer.",
+      addons: getFurnishedAddons(499),
+      inclusions: getFurnishedInclusions("bedroom", "bathroom"),
+      exclusions: FURNISHED_EXCLUSIONS,
+    },
+    {
+      id: `${idPrefix}-2bhk-unfurnished`,
+      name: "2 BHK Flat Cleaning (Unfurnished)",
+      subtitle: "Thorough deep cleaning for unfurnished 2 BHK flats.",
+      price: 2499,
+      originalPrice: 3999,
+      duration: "4.5 hrs",
+      furnishing: "unfurnished",
+      bhk: "2bhk",
+      popular: true,
+      scopeNote: "Ladder and bucket should be provided by the customer.",
+      addons: getUnfurnishedAddons(499),
+      inclusions: getUnfurnishedInclusions("2 bedrooms", "bathrooms"),
+      exclusions: UNFURNISHED_EXCLUSIONS,
+    },
+    {
+      id: `${idPrefix}-2bhk-furnished`,
+      name: "2 BHK Flat Cleaning (Fully Furnished)",
+      subtitle: "Thorough deep cleaning for fully furnished 2 BHK flats.",
+      price: 3499,
+      originalPrice: 4999,
+      duration: "5.5 hrs",
+      furnishing: "furnished",
+      bhk: "2bhk",
+      scopeNote: "Ladder and bucket should be provided by the customer.",
+      addons: getFurnishedAddons(499),
+      inclusions: getFurnishedInclusions("2 bedrooms", "bathrooms"),
+      exclusions: FURNISHED_EXCLUSIONS,
+    },
+    {
+      id: `${idPrefix}-3bhk-unfurnished`,
+      name: "3 BHK Flat Cleaning (Unfurnished)",
+      subtitle: "Thorough deep cleaning for unfurnished 3 BHK flats.",
+      price: 3799,
+      originalPrice: 5499,
+      duration: "6 hrs",
+      furnishing: "unfurnished",
+      bhk: "3bhk",
+      scopeNote: "Ladder and bucket should be provided by the customer.",
+      addons: getUnfurnishedAddons(499),
+      inclusions: getUnfurnishedInclusions("3 bedrooms", "bathrooms"),
+      exclusions: UNFURNISHED_EXCLUSIONS,
+    },
+    {
+      id: `${idPrefix}-3bhk-furnished`,
+      name: "3 BHK Flat Cleaning (Fully Furnished)",
+      subtitle: "Thorough deep cleaning for fully furnished 3 BHK flats.",
+      price: 3999,
+      originalPrice: 6999,
+      duration: "7 hrs",
+      furnishing: "furnished",
+      bhk: "3bhk",
+      scopeNote: "Ladder and bucket should be provided by the customer.",
+      addons: getFurnishedAddons(499),
+      inclusions: getFurnishedInclusions("3 bedrooms", "bathrooms"),
+      exclusions: FURNISHED_EXCLUSIONS,
+    },
+    {
+      id: `${idPrefix}-4bhk-unfurnished`,
+      name: "4 BHK Flat Cleaning (Unfurnished)",
+      subtitle: "Thorough deep cleaning for unfurnished 4 BHK flats.",
+      price: 4499,
+      originalPrice: 6999,
+      duration: "8 hrs",
+      furnishing: "unfurnished",
+      bhk: "4bhk",
+      scopeNote: "Ladder and bucket should be provided by the customer.",
+      addons: getUnfurnishedAddons(799),
+      inclusions: getUnfurnishedInclusions("bedrooms", "bathrooms"),
+      exclusions: UNFURNISHED_EXCLUSIONS,
+    },
+    {
+      id: `${idPrefix}-4bhk-furnished`,
+      name: "4 BHK Flat Cleaning (Fully Furnished)",
+      subtitle: "Thorough deep cleaning for fully furnished 4 BHK flats.",
+      price: 5499,
+      originalPrice: 8999,
+      duration: "9 hrs",
+      furnishing: "furnished",
+      bhk: "4bhk",
+      scopeNote: "Ladder and bucket should be provided by the customer.",
+      addons: getFurnishedAddons(799),
+      inclusions: getFurnishedInclusions("bedrooms", "bathrooms"),
+      exclusions: FURNISHED_EXCLUSIONS,
+    },
+  ];
+}
 
 export const CITIES: Record<CityId, CityConfig> = {
   pune: {
@@ -54,54 +232,7 @@ export const CITIES: Record<CityId, CityConfig> = {
         image: "/images/service-flat.jpg",
         imageAlt: "Spotless modern Indian 2BHK apartment interior",
         ctaLabel: "Book Flat Cleaning",
-        packages: [
-          {
-            id: "flat-1bhk",
-            name: "1 BHK Flat Deep Cleaning",
-            subtitle: "Best for unfurnished / move-in 1 BHK flats",
-            price: 1499,
-            duration: "3 – 4 hours",
-            scopeNote:
-              "Standard unfurnished flat scope. Occupied / furnished homes with heavy furniture may require a custom add-on.",
-            inclusions: [
-              "Floor scrubbing & machine polishing across all rooms",
-              "Bathroom & kitchen surface descaling and sanitization",
-              "Window tracks, grilles, fans & switchboard wipe-down",
-              "Balcony & utility area wash",
-            ],
-          },
-          {
-            id: "flat-2bhk",
-            name: "2 BHK Flat Deep Cleaning",
-            subtitle: "Complete refresh for 2 BHK apartments",
-            price: 2499,
-            duration: "4 – 5 hours",
-            popular: true,
-            scopeNote:
-              "Standard unfurnished flat scope. Occupied / furnished homes with heavy furniture may require a custom add-on.",
-            inclusions: [
-              "Machine floor scrubbing & stain removal in all rooms",
-              "2 bathrooms deep descaling & fixture polishing",
-              "Kitchen platform, sink & external cabinet cleaning",
-              "Windows, sliding tracks, ceiling fans & balconies",
-            ],
-          },
-          {
-            id: "flat-3bhk",
-            name: "3 BHK Flat Deep Cleaning",
-            subtitle: "Thorough multi-room cleaning for larger homes",
-            price: 3499,
-            duration: "5 – 7 hours",
-            scopeNote:
-              "Standard unfurnished flat scope. Occupied / furnished homes with heavy furniture may require a custom add-on.",
-            inclusions: [
-              "Full apartment floor machine scrubbing & detailing",
-              "All bathrooms deep cleaned & sanitized",
-              "Kitchen deep degreasing & platform sanitization",
-              "Windows, grilles, wardrobes (external) & balconies",
-            ],
-          },
-        ],
+        packages: createFlatPackages("flat"),
       },
       {
         id: "bathroom-cleaning",
@@ -294,13 +425,13 @@ export const CITIES: Record<CityId, CityConfig> = {
         id: "faq-2",
         question: "What is included in the cleaning service?",
         answer:
-          "Inclusions depend on the service and package you choose. For example, Deep Washroom Cleaning covers machine tile scrubbing, hard-water stain removal, and fixture sanitization, while Flat Cleaning covers rooms, kitchen surfaces, bathrooms, windows, and balconies. Full package inclusions are listed clearly before checkout.",
+          "Inclusions depend on the service and package you choose. For example, Deep Washroom Cleaning covers machine tile scrubbing, hard-water stain removal, and fixture sanitization, while Flat Cleaning (Unfurnished & Fully Furnished) covers living room, bedrooms, kitchen, bathrooms, balcony, and floor scrubbing using a hand scrubbing machine wherever required. Full inclusions and exclusions are listed clearly before checkout.",
       },
       {
         id: "faq-3",
         question: "Do I need to arrange cleaning equipment?",
         answer:
-          "No. Our trained professionals arrive fully equipped with commercial-grade cleaning machines (for deep cleaning packages), brushes, microfiber cloths, and eco-friendly cleaning solutions. We only ask for basic access to water and electricity.",
+          "No. Our trained professionals arrive equipped with the required cleaning tools, hand scrubbing machine (for flat cleaning wherever required), brushes, microfiber cloths, and eco-friendly cleaning solutions. For flat cleaning, we request you to provide a ladder and bucket along with access to water and electricity.",
       },
       {
         id: "faq-4",
@@ -318,13 +449,13 @@ export const CITIES: Record<CityId, CityConfig> = {
         id: "faq-6",
         question: "How long does the cleaning take?",
         answer:
-          "A Deep Washroom Cleaning typically takes about 60 minutes per bathroom, Kitchen Deep Cleaning takes 90 minutes to 3.5 hours depending on cabinet count, and Flat Deep Cleaning takes 3 to 7 hours depending on home size.",
+          "A Deep Washroom Cleaning typically takes about 60 minutes per bathroom, Kitchen Deep Cleaning takes 90 minutes to 3.5 hours depending on cabinet count, and Flat Cleaning takes 3 to 9 hours depending on home size (1–4 BHK) and furnishing.",
       },
       {
         id: "faq-7",
         question: "Are there any additional charges?",
         answer:
-          "No hidden charges. The exact service price and final payable amount are shown transparently before you pay. Note that unfurnished flat packages and occupied furnished homes have separate scopes—any optional add-ons are always confirmed upfront.",
+          "No hidden charges. The exact service price and final payable amount are shown transparently before you pay. Both Unfurnished and Fully Furnished flat packages are listed upfront, and any optional add-ons (such as window & tracks, chimney, exhaust, or interior cleaning) can be selected before checkout.",
       },
       {
         id: "faq-8",
@@ -394,54 +525,7 @@ export const CITIES: Record<CityId, CityConfig> = {
         image: "/images/service-flat.jpg",
         imageAlt: "Spotless modern Indian 2BHK apartment interior",
         ctaLabel: "Book Flat Cleaning",
-        packages: [
-          {
-            id: "blr-flat-1bhk",
-            name: "1 BHK Flat Deep Cleaning",
-            subtitle: "Best for unfurnished / move-in 1 BHK flats",
-            price: 1499,
-            duration: "3 – 4 hours",
-            scopeNote:
-              "Standard unfurnished flat scope. Occupied / furnished homes with heavy furniture may require a custom add-on.",
-            inclusions: [
-              "Floor scrubbing & machine polishing across all rooms",
-              "Bathroom & kitchen surface descaling and sanitization",
-              "Window tracks, grilles, fans & switchboard wipe-down",
-              "Balcony & utility area wash",
-            ],
-          },
-          {
-            id: "blr-flat-2bhk",
-            name: "2 BHK Flat Deep Cleaning",
-            subtitle: "Complete refresh for 2 BHK apartments",
-            price: 2499,
-            duration: "4 – 5 hours",
-            popular: true,
-            scopeNote:
-              "Standard unfurnished flat scope. Occupied / furnished homes with heavy furniture may require a custom add-on.",
-            inclusions: [
-              "Machine floor scrubbing & stain removal in all rooms",
-              "2 bathrooms deep descaling & fixture polishing",
-              "Kitchen platform, sink & external cabinet cleaning",
-              "Windows, sliding tracks, ceiling fans & balconies",
-            ],
-          },
-          {
-            id: "blr-flat-3bhk",
-            name: "3 BHK Flat Deep Cleaning",
-            subtitle: "Thorough multi-room cleaning for larger homes",
-            price: 3499,
-            duration: "5 – 7 hours",
-            scopeNote:
-              "Standard unfurnished flat scope. Occupied / furnished homes with heavy furniture may require a custom add-on.",
-            inclusions: [
-              "Full apartment floor machine scrubbing & detailing",
-              "All bathrooms deep cleaned & sanitized",
-              "Kitchen deep degreasing & platform sanitization",
-              "Windows, grilles, wardrobes (external) & balconies",
-            ],
-          },
-        ],
+        packages: createFlatPackages("blr-flat"),
       },
       {
         id: "bathroom-cleaning",
@@ -634,13 +718,13 @@ export const CITIES: Record<CityId, CityConfig> = {
         id: "blr-faq-2",
         question: "What is included in the cleaning service?",
         answer:
-          "Inclusions depend on the service and package you choose. For example, Deep Washroom Cleaning covers machine tile scrubbing, hard-water stain removal, and fixture sanitization, while Flat Cleaning covers rooms, kitchen surfaces, bathrooms, windows, and balconies. Full package inclusions are listed clearly before checkout.",
+          "Inclusions depend on the service and package you choose. For example, Deep Washroom Cleaning covers machine tile scrubbing, hard-water stain removal, and fixture sanitization, while Flat Cleaning (Unfurnished & Fully Furnished) covers living room, bedrooms, kitchen, bathrooms, balcony, and floor scrubbing using a hand scrubbing machine wherever required. Full inclusions and exclusions are listed clearly before checkout.",
       },
       {
         id: "blr-faq-3",
         question: "Do I need to arrange cleaning equipment?",
         answer:
-          "No. Our trained professionals arrive fully equipped with commercial-grade cleaning machines (for deep cleaning packages), brushes, microfiber cloths, and eco-friendly cleaning solutions. We only ask for basic access to water and electricity.",
+          "No. Our trained professionals arrive equipped with the required cleaning tools, hand scrubbing machine (for flat cleaning wherever required), brushes, microfiber cloths, and eco-friendly cleaning solutions. For flat cleaning, we request you to provide a ladder and bucket along with access to water and electricity.",
       },
       {
         id: "blr-faq-4",
@@ -658,13 +742,13 @@ export const CITIES: Record<CityId, CityConfig> = {
         id: "blr-faq-6",
         question: "How long does the cleaning take?",
         answer:
-          "A Deep Washroom Cleaning typically takes about 60 minutes per bathroom, Kitchen Deep Cleaning takes 90 minutes to 3.5 hours depending on cabinet count, and Flat Deep Cleaning takes 3 to 7 hours depending on home size.",
+          "A Deep Washroom Cleaning typically takes about 60 minutes per bathroom, Kitchen Deep Cleaning takes 90 minutes to 3.5 hours depending on cabinet count, and Flat Cleaning takes 3 to 9 hours depending on home size (1–4 BHK) and furnishing.",
       },
       {
         id: "blr-faq-7",
         question: "Are there any additional charges?",
         answer:
-          "No hidden charges. The exact service price and final payable amount are shown transparently before you pay. Note that unfurnished flat packages and occupied furnished homes have separate scopes—any optional add-ons are always confirmed upfront.",
+          "No hidden charges. The exact service price and final payable amount are shown transparently before you pay. Both Unfurnished and Fully Furnished flat packages are listed upfront, and any optional add-ons (such as window & tracks, chimney, exhaust, or interior cleaning) can be selected before checkout.",
       },
       {
         id: "blr-faq-8",

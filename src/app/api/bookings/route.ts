@@ -14,6 +14,7 @@ interface BookingRequestBody {
   city?: string;
   serviceId?: string;
   packageId?: string;
+  addonIds?: string[];
   quantity?: number;
   customerName?: string;
   customerPhone?: string;
@@ -206,7 +207,14 @@ export async function POST(request: Request) {
     customerAddress = `${customerAddress} - ${pincode}`;
   }
 
-  const totalPrice = packageConfig.price * rawQty;
+  const rawAddonIds = Array.isArray(body.addonIds) ? body.addonIds : [];
+  const availableAddons = packageConfig.addons || [];
+  const selectedAddons = Array.from(new Set(rawAddonIds.map((id) => String(id || "").trim())))
+    .map((id) => availableAddons.find((a) => a.id === id))
+    .filter((a): a is NonNullable<typeof a> => Boolean(a));
+  const addonsTotal = selectedAddons.reduce((sum, a) => sum + a.price, 0);
+
+  const totalPrice = (packageConfig.price + addonsTotal) * rawQty;
   const externalBookingIdRaw = String(body.externalBookingId || "").trim();
   const externalBookingId = /^[A-Za-z0-9_-]{8,100}$/.test(externalBookingIdRaw)
     ? externalBookingIdRaw
@@ -223,6 +231,11 @@ export async function POST(request: Request) {
         price: packageConfig.price,
         quantity: rawQty,
       },
+      ...selectedAddons.map((addon) => ({
+        name: `${addon.name} (Add-on)`,
+        price: addon.price,
+        quantity: rawQty,
+      })),
     ],
     totalPrice,
     scheduledDate,

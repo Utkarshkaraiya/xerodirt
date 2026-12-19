@@ -1,6 +1,6 @@
 import './globals.css';
 import Script from 'next/script';
-import { Inter } from 'next/font/google';
+import { Inter, Noto_Sans_Devanagari } from 'next/font/google';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
@@ -12,6 +12,14 @@ const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   preload: true,
+});
+
+const notoDevanagari = Noto_Sans_Devanagari({
+  variable: '--font-devanagari',
+  subsets: ['devanagari'],
+  weight: ['400', '500', '600', '700', '800'],
+  display: 'swap',
+  preload: false,
 });
 
 export const metadata = {
@@ -32,7 +40,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${inter.variable} scroll-smooth`}>
+    <html lang="en" className={`${inter.variable} ${notoDevanagari.variable} scroll-smooth`}>
       <head>
         <link rel="icon" href="/xerodirt-favicon.ico" />
       </head>

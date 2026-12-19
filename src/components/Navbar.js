@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { MapPin, Menu, X, Sparkles, ChevronDown } from 'lucide-react';
 
 const NAV_LINKS = [
@@ -15,17 +15,19 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [cityOpen, setCityOpen] = useState(false);
+  const cityRef = useRef(null);
   const pathname = usePathname();
-  const router = useRouter();
 
-  const handleCitySelect = (e) => {
-    const city = e.target.value;
-    if (city === 'pune') {
-      router.push('/pune');
-    } else if (city === 'bangalore') {
-      router.push('/bangalore');
-    }
-  };
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (cityRef.current && !cityRef.current.contains(e.target)) {
+        setCityOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#202520]/10 bg-[#F8F7F1]/95 backdrop-blur-md">
@@ -70,23 +72,50 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Right: City Switcher + Primary CTA */}
+        {/* Right: City Dropdown + Primary CTA */}
         <div className="flex items-center gap-2.5 sm:gap-3">
-          <div className="relative flex items-center">
-            <MapPin className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#174C38]" />
-            <select
+          <div className="relative" ref={cityRef}>
+            <button
+              type="button"
+              onClick={() => setCityOpen((prev) => !prev)}
               aria-label="Select City"
-              defaultValue=""
-              onChange={handleCitySelect}
-              className="h-9 cursor-pointer appearance-none rounded-full border border-[#202520]/15 bg-white pl-7 pr-7 text-xs font-semibold leading-none text-[#202520] transition-colors hover:border-[#174C38] focus:border-[#174C38] focus:outline-none sm:text-sm"
+              aria-expanded={cityOpen}
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-[#202520]/15 bg-white px-3 text-xs font-semibold text-[#202520] transition-colors hover:border-[#174C38] focus:border-[#174C38] focus:outline-none sm:px-3.5 sm:text-sm"
             >
-              <option value="" disabled>
-                City
-              </option>
-              <option value="pune">Pune</option>
-              <option value="bangalore">Bangalore</option>
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-[#777D77]" />
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#174C38]" />
+              <span>City</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 shrink-0 text-[#777D77] transition-transform duration-150 ${
+                  cityOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {cityOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 mt-2 w-40 overflow-hidden rounded-2xl bg-white py-1.5 shadow-lg ring-1 ring-[#202520]/10"
+              >
+                <Link
+                  href="/pune"
+                  role="menuitem"
+                  onClick={() => setCityOpen(false)}
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#202520] transition-colors hover:bg-[#DCE9DD]/50 hover:text-[#174C38]"
+                >
+                  <MapPin className="h-3.5 w-3.5 text-[#174C38]" />
+                  Pune
+                </Link>
+                <Link
+                  href="/bangalore"
+                  role="menuitem"
+                  onClick={() => setCityOpen(false)}
+                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#202520] transition-colors hover:bg-[#DCE9DD]/50 hover:text-[#174C38]"
+                >
+                  <MapPin className="h-3.5 w-3.5 text-[#174C38]" />
+                  Bangalore
+                </Link>
+              </div>
+            )}
           </div>
 
           <Link

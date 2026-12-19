@@ -1,16 +1,16 @@
-import styles from "../../partner/partner.module.css";
-export const metadata = { title: "Recruitment Privacy Notice | XeroDirt", description: "How XeroDirt uses information submitted through recruitment applications." };
+import PartnerShell from "@/components/partner/PartnerShell";
+import PartnerPrivacyClient from "@/components/partner/PartnerPrivacyClient";
+
+export const metadata = {
+  title: "Recruitment Privacy Notice | XeroDirt",
+  description:
+    "How XeroDirt uses information submitted through recruitment applications.",
+};
+
 export default function RecruitmentPrivacyPage() {
-  return <main className={styles.section} style={{ maxWidth: 900, margin: "0 auto", lineHeight: 1.8 }}>
-    <span className={styles.kicker}>XERODIRT · RECRUITMENT</span><h1 style={{ fontSize: 42, margin: "18px 0" }}>Recruitment Privacy Notice</h1>
-    <p style={{ color: "#71817b", marginBottom: 24 }}>Version 2026-12-18-v1. This notice applies to information submitted through the XeroDirt partner and careers application form.</p>
-    <h2>1. Information we collect</h2><p>We may collect contact details, address and location, role preferences, work experience, availability, language information and other details you choose to provide. You may optionally upload a photograph, Aadhaar document or PAN document. Do not provide identity documents unless you are comfortable doing so and understand the stated purpose.</p>
-    <h2>2. Why we use it</h2><p>We use application information to receive, review and manage recruitment applications; contact applicants; assess suitability for a role; arrange interviews; and, where relevant, complete lawful onboarding and employment checks.</p>
-    <h2>3. Aadhaar and PAN documents</h2><p>Aadhaar and PAN uploads are optional at the initial application stage. We will not ask you to disclose your Aadhaar number in a plain-text form field. Where identity verification is needed, XeroDirt should use a lawful, proportionate method and explain available alternatives. Please prefer masked Aadhaar where it is suitable for the stated purpose. PAN information should be requested only where relevant to a lawful employment, tax or payment requirement.</p>
-    <h2>4. Storage, access and security</h2><p>Application records and uploaded files are stored in access-restricted systems. Recruitment information is intended to be available only to authorized personnel who need it for recruitment or onboarding. We do not intentionally make uploaded identity documents publicly accessible.</p>
-    <h2>5. Sharing and retention</h2><p>We do not sell applicant information. Information may be processed by service providers supporting our website, secure storage and recruitment operations, subject to appropriate safeguards. We retain application information only for as long as reasonably necessary for the recruitment purpose, applicable legal requirements and resolution of related claims, then securely delete or anonymize it.</p>
-    <h2>6. Your choices and requests</h2><p>You may contact XeroDirt to ask about your application information, request correction or seek deletion where applicable. Some information may need to be retained where required by law or necessary to establish, exercise or defend legal claims.</p>
-    <h2>7. Contact</h2><p>For recruitment privacy questions or requests, contact XeroDirt through the contact details published on <a href="https://xerodirt.com/contact/" style={{ color: "#168575", textDecoration: "underline" }}>xerodirt.com/contact</a>. Please do not email identity document copies unless our authorized team provides a secure method and explains the purpose.</p>
-    <p style={{ color: "#71817b", marginTop: 30, fontSize: 13 }}>This notice is a project draft and should be reviewed by qualified Indian privacy/legal counsel before the portal is opened to applicants.</p>
-  </main>;
+  return (
+    <PartnerShell showBackLink>
+      <PartnerPrivacyClient />
+    </PartnerShell>
+  );
 }

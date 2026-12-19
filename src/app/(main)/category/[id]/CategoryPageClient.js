@@ -13,17 +13,54 @@ import {
   Sparkles,
   Plus,
   Minus,
+  AlertTriangle,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 
 export default function CategoryPageClient({ category, subCategories }) {
   const [activeSubCat, setActiveSubCat] = useState(subCategories[0]?.id || '');
+  const [furnishingFilter, setFurnishingFilter] = useState('all');
   const [selectedTier, setSelectedTier] = useState(null);
-  const { cartItems, addToCart, removeFromCart, cartTotal, cartItemCount } =
+  const [tierAddons, setTierAddons] = useState({});
+  const { cartItems, addToCart, updateQuantity, removeFromCart, cartTotal, cartItemCount } =
     useCart();
 
   const activeSub =
     subCategories.find((s) => s.id === activeSubCat) || subCategories[0];
+
+  const hasFurnishingOptions = activeSub?.tiers?.some((t) => t.furnishing);
+  const visibleTiers =
+    hasFurnishingOptions && furnishingFilter !== 'all'
+      ? activeSub.tiers.filter((t) => t.furnishing === furnishingFilter)
+      : activeSub?.tiers || [];
+
+  const getTierKey = (serviceId, tierName) => `${serviceId}-${tierName}`;
+
+  const getSelectedAddonObjects = (tierKey, tier) => {
+    const selectedIds = tierAddons[tierKey] || [];
+    return (tier.addons || []).filter((addon) => selectedIds.includes(addon.id));
+  };
+
+  const toggleAddon = (tierKey, addonId) => {
+    setTierAddons((prev) => {
+      const current = prev[tierKey] || [];
+      const next = current.includes(addonId)
+        ? current.filter((id) => id !== addonId)
+        : [...current, addonId];
+      return { ...prev, [tierKey]: next };
+    });
+  };
+
+  const buildCartTier = (tierKey, tier) => {
+    const chosen = getSelectedAddonObjects(tierKey, tier);
+    if (chosen.length === 0) return tier;
+    const addonsTotal = chosen.reduce((sum, a) => sum + a.price, 0);
+    return {
+      ...tier,
+      name: `${tier.name} (+ ${chosen.map((a) => a.name).join(', ')})`,
+      price: tier.price + addonsTotal,
+    };
+  };
 
   const getItemQuantity = (serviceId, tierName) => {
     const item = cartItems.find((i) => i.id === `${serviceId}-${tierName}`);
@@ -93,13 +130,48 @@ export default function CategoryPageClient({ category, subCategories }) {
 
           {/* Main Tier Cards */}
           <div className="lg:col-span-6">
-            <h2 className="mb-6 text-2xl font-extrabold tracking-tight text-[#202520]">
-              {activeSub?.name}
-            </h2>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-2xl font-extrabold tracking-tight text-[#202520]">
+                {activeSub?.name}
+              </h2>
+              {hasFurnishingOptions && (
+                <div className="inline-flex rounded-full bg-[#F8F7F1] p-1 ring-1 ring-[#202520]/8">
+                  {[
+                    { id: 'all', label: 'All' },
+                    { id: 'unfurnished', label: 'Unfurnished' },
+                    { id: 'furnished', label: 'Fully Furnished' },
+                  ].map((tab) => {
+                    const active = furnishingFilter === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setFurnishingFilter(tab.id)}
+                        className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                          active
+                            ? 'bg-[#174C38] text-white shadow-sm'
+                            : 'text-[#4B524B] hover:text-[#174C38]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
 
             <div className="space-y-5">
-              {activeSub?.tiers.map((tier, i) => {
-                const qty = getItemQuantity(activeSub.id, tier.name);
+              {visibleTiers.map((tier, i) => {
+                const tierKey = getTierKey(activeSub.id, tier.name);
+                const selectedAddonList = getSelectedAddonObjects(tierKey, tier);
+                const addonsTotal = selectedAddonList.reduce(
+                  (sum, a) => sum + a.price,
+                  0
+                );
+                const effectiveTier = buildCartTier(tierKey, tier);
+                const qty = getItemQuantity(activeSub.id, effectiveTier.name);
+                const itemId = `${activeSub.id}-${effectiveTier.name}`;
                 const serviceRef = {
                   id: activeSub.id,
                   name: activeSub.name,
@@ -108,91 +180,148 @@ export default function CategoryPageClient({ category, subCategories }) {
 
                 return (
                   <article
-                    key={i}
-                    className="flex flex-col justify-between gap-5 rounded-3xl bg-[#F8F7F1] p-6 ring-1 ring-[#202520]/8 transition-shadow hover:shadow-md sm:flex-row"
+                    key={tier.name}
+                    className="rounded-3xl bg-[#F8F7F1] p-6 ring-1 ring-[#202520]/8 transition-shadow hover:shadow-md"
                   >
-                    <div className="flex-1">
-                      {i === 0 && (
-                        <span className="mb-2 inline-flex rounded-full bg-[#C7E86B] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#174C38]">
-                          Bestseller
-                        </span>
-                      )}
-                      <h3 className="text-lg font-bold text-[#202520]">
-                        {tier.name}
-                      </h3>
+                    <div className="flex flex-col justify-between gap-5 sm:flex-row">
+                      <div className="flex-1">
+                        {(tier.popular || (!hasFurnishingOptions && i === 0)) && (
+                          <span className="mb-2 inline-flex rounded-full bg-[#C7E86B] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#174C38]">
+                            Bestseller
+                          </span>
+                        )}
+                        <h3 className="text-lg font-bold text-[#202520]">
+                          {tier.name}
+                        </h3>
 
-                      <div className="mt-1.5 flex items-center gap-2 text-xs text-[#777D77]">
-                        <span className="inline-flex items-center gap-1 font-semibold text-[#174C38]">
-                          <Star className="h-3.5 w-3.5 fill-[#174C38] text-[#174C38]" />
-                          4.8
-                        </span>
-                        <span>(1.2K reviews)</span>
-                      </div>
+                        <div className="mt-1.5 flex items-center gap-2 text-xs text-[#777D77]">
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#174C38]">
+                            <Star className="h-3.5 w-3.5 fill-[#174C38] text-[#174C38]" />
+                            4.8
+                          </span>
+                          <span>(1.2K reviews)</span>
+                        </div>
 
-                      <div className="mt-3 flex items-baseline gap-2.5">
-                        <span className="text-2xl font-extrabold text-[#174C38]">
-                          ₹{tier.price}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-xs text-[#777D77]">
-                          <Clock className="h-3.5 w-3.5" />
-                          60 mins
-                        </span>
-                      </div>
+                        <div className="mt-3 flex flex-wrap items-baseline gap-2.5">
+                          <span className="text-2xl font-extrabold text-[#174C38]">
+                            ₹{(tier.price + addonsTotal).toLocaleString('en-IN')}
+                          </span>
+                          {tier.originalPrice && tier.originalPrice > tier.price && (
+                            <span className="text-sm text-[#777D77] line-through">
+                              ₹{tier.originalPrice.toLocaleString('en-IN')}
+                            </span>
+                          )}
+                          <span className="inline-flex items-center gap-1 text-xs text-[#777D77]">
+                            <Clock className="h-3.5 w-3.5" />
+                            {tier.duration || '60 mins'}
+                          </span>
+                        </div>
 
-                      <p className="mt-2.5 text-sm leading-relaxed text-[#4B524B]">
-                        {tier.description}
-                      </p>
+                        <p className="mt-2.5 text-sm leading-relaxed text-[#4B524B]">
+                          {tier.description}
+                        </p>
 
-                      <button
-                        type="button"
-                        onClick={() => setSelectedTier(tier)}
-                        className="mt-3 cursor-pointer text-xs font-semibold text-[#174C38] underline-offset-4 hover:underline"
-                      >
-                        View what&apos;s included
-                      </button>
-                    </div>
-
-                    <div className="flex shrink-0 flex-row items-center gap-3 sm:w-32 sm:flex-col">
-                      <div className="relative h-24 w-28 overflow-hidden rounded-2xl bg-[#DCE9DD] sm:h-28 sm:w-full">
-                        <img
-                          src={activeSub.image}
-                          alt={tier.name}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-
-                      {qty === 0 ? (
                         <button
                           type="button"
-                          onClick={() => addToCart(serviceRef, tier)}
-                          className="cursor-pointer rounded-full bg-[#174C38] px-6 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#113A2A] sm:w-full"
+                          onClick={() => setSelectedTier(tier)}
+                          className="mt-3 cursor-pointer text-xs font-semibold text-[#174C38] underline-offset-4 hover:underline"
                         >
-                          Add
+                          View what&apos;s included
                         </button>
-                      ) : (
-                        <div className="inline-flex items-center justify-between gap-2 rounded-full bg-[#174C38] px-2 py-1.5 text-white sm:w-full">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              removeFromCart(`${activeSub.id}-${tier.name}`)
-                            }
-                            aria-label="Decrease quantity"
-                            className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
-                          >
-                            <Minus className="h-3.5 w-3.5" />
-                          </button>
-                          <span className="text-sm font-bold">{qty}</span>
-                          <button
-                            type="button"
-                            onClick={() => addToCart(serviceRef, tier)}
-                            aria-label="Increase quantity"
-                            className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                          </button>
+                      </div>
+
+                      <div className="flex shrink-0 flex-row items-center gap-3 sm:w-32 sm:flex-col">
+                        <div className="relative h-24 w-28 overflow-hidden rounded-2xl bg-[#DCE9DD] sm:h-28 sm:w-full">
+                          <img
+                            src={activeSub.image}
+                            alt={tier.name}
+                            className="h-full w-full object-cover"
+                          />
                         </div>
-                      )}
+
+                        {qty === 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => addToCart(serviceRef, effectiveTier)}
+                            className="cursor-pointer rounded-full bg-[#174C38] px-6 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#113A2A] sm:w-full"
+                          >
+                            Add
+                          </button>
+                        ) : (
+                          <div className="inline-flex items-center justify-between gap-2 rounded-full bg-[#174C38] px-2 py-1.5 text-white sm:w-full">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (qty > 1) {
+                                  updateQuantity(itemId, qty - 1);
+                                } else {
+                                  removeFromCart(itemId);
+                                }
+                              }}
+                              aria-label="Decrease quantity"
+                              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+                            >
+                              <Minus className="h-3.5 w-3.5" />
+                            </button>
+                            <span className="text-sm font-bold">{qty}</span>
+                            <button
+                              type="button"
+                              onClick={() => addToCart(serviceRef, effectiveTier)}
+                              aria-label="Increase quantity"
+                              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+                            >
+                              <Plus className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
                     </div>
+
+                    {tier.addons?.length > 0 && (
+                      <div className="mt-4 border-t border-[#202520]/10 pt-4">
+                        <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#777D77]">
+                          Optional Add-ons
+                        </p>
+                        <div className="space-y-2">
+                          {tier.addons.map((addon) => {
+                            const checked = (tierAddons[tierKey] || []).includes(
+                              addon.id
+                            );
+                            return (
+                              <label
+                                key={addon.id}
+                                className={`flex cursor-pointer items-start gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs transition-colors ${
+                                  checked
+                                    ? 'border-[#174C38] bg-[#DCE9DD]/40'
+                                    : 'border-[#202520]/10 bg-white hover:border-[#174C38]/40'
+                                }`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => toggleAddon(tierKey, addon.id)}
+                                  className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-[#174C38]"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex flex-wrap items-center justify-between gap-2 font-semibold text-[#202520]">
+                                    <span>{addon.name}</span>
+                                    <span className="text-[#174C38]">
+                                      +₹{addon.price.toLocaleString('en-IN')}
+                                    </span>
+                                  </div>
+                                  {addon.note && (
+                                    <p className="mt-1 flex items-start gap-1 text-[11px] font-medium text-amber-800">
+                                      <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-600" />
+                                      <span>{addon.note}</span>
+                                    </p>
+                                  )}
+                                </div>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </article>
                 );
               })}
@@ -315,7 +444,46 @@ export default function CategoryPageClient({ category, subCategories }) {
             {selectedTier.subdescription && (
               <p className="mt-1 text-sm text-[#777D77]">
                 {selectedTier.subdescription}
+                {selectedTier.duration ? ` • ${selectedTier.duration}` : ''}
               </p>
+            )}
+
+            <div className="mt-3 flex flex-wrap items-baseline gap-2.5">
+              <span className="text-2xl font-extrabold text-[#174C38]">
+                ₹{selectedTier.price.toLocaleString('en-IN')}
+              </span>
+              {selectedTier.originalPrice &&
+                selectedTier.originalPrice > selectedTier.price && (
+                  <span className="text-sm text-[#777D77] line-through">
+                    ₹{selectedTier.originalPrice.toLocaleString('en-IN')}
+                  </span>
+                )}
+            </div>
+
+            {selectedTier.addons?.length > 0 && (
+              <div className="mt-5 rounded-2xl bg-white p-5 ring-1 ring-[#202520]/10">
+                <h4 className="text-sm font-bold text-[#202520]">
+                  Optional Add-ons
+                </h4>
+                <ul className="mt-3 space-y-2.5 text-sm text-[#4B524B]">
+                  {selectedTier.addons.map((addon) => (
+                    <li key={addon.id}>
+                      <div className="flex items-center justify-between gap-2 font-medium text-[#202520]">
+                        <span>{addon.name}</span>
+                        <span className="shrink-0 font-semibold text-[#174C38]">
+                          +₹{addon.price.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      {addon.note && (
+                        <p className="mt-0.5 flex items-start gap-1 text-xs font-medium text-amber-800">
+                          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                          <span>{addon.note}</span>
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
 
             <div className="mt-6 rounded-2xl bg-[#F8F7F1] p-5">

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
 import {
   Check,
+  X,
   Calendar,
   Clock,
   ShieldCheck,
@@ -12,6 +13,7 @@ import {
   Copy,
   Loader2,
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
   Sparkles,
   CreditCard,
@@ -19,7 +21,12 @@ import {
   Tag,
   Lock,
 } from "lucide-react";
-import { CityConfig, ServiceId, ServicePackage } from "@/pune/types/booking";
+import {
+  CityConfig,
+  PackageAddon,
+  ServiceId,
+  ServicePackage,
+} from "@/pune/types/booking";
 import { trackEvent } from "@/pune/lib/analytics";
 import { getClientAuth } from "@/pune/lib/firebase";
 import FirebaseAuthCard from "@/pune/components/FirebaseAuthCard";
@@ -113,6 +120,10 @@ export default function BookingCheckoutSection({
   const [selectedPackageId, setSelectedPackageId] = useState<string>(
     currentService.packages[0].id
   );
+  const [selectedFurnishing, setSelectedFurnishing] = useState<
+    "unfurnished" | "furnished"
+  >("unfurnished");
+  const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
 
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedSlot, setSelectedSlot] = useState<string>(TIME_SLOTS[0]);
@@ -214,14 +225,31 @@ export default function BookingCheckoutSection({
     };
   }, []);
 
+  // Check whether the current service has furnished / unfurnished variants
+  const hasFurnishingFilter = currentService.packages.some((p) => p.furnishing);
+  const visiblePackages = hasFurnishingFilter
+    ? currentService.packages.filter((p) => p.furnishing === selectedFurnishing)
+    : currentService.packages;
+
   // Derive active package cleanly without setState in useEffect
   const selectedPackage: ServicePackage =
+    visiblePackages.find((p) => p.id === selectedPackageId) ||
     currentService.packages.find((p) => p.id === selectedPackageId) ||
-    currentService.packages.find((p) => p.popular) ||
+    visiblePackages.find((p) => p.popular) ||
+    visiblePackages[0] ||
     currentService.packages[0];
 
+  const availableAddons: PackageAddon[] = selectedPackage.addons || [];
+  const selectedAddons: PackageAddon[] = availableAddons.filter((addon) =>
+    selectedAddonIds.includes(addon.id)
+  );
+  const addonsTotal = selectedAddons.reduce((sum, addon) => sum + addon.price, 0);
+
   const additionalCharges = 0;
-  const baseTotal = Math.max(0, selectedPackage.price + additionalCharges);
+  const baseTotal = Math.max(
+    0,
+    selectedPackage.price + addonsTotal + additionalCharges
+  );
 
   const paymentOptions = useMemo(
     () =>
@@ -277,11 +305,15 @@ export default function BookingCheckoutSection({
   const handleSelectService = (svcId: ServiceId) => {
     onServiceChange(svcId);
     setCheckoutStage("configure");
+    setSelectedAddonIds([]);
     const svc = city.services.find((s) => s.id === svcId);
     const defaultPkg =
       svc?.packages.find((p) => p.popular) || svc?.packages[0];
     if (defaultPkg) {
       setSelectedPackageId(defaultPkg.id);
+      if (defaultPkg.furnishing) {
+        setSelectedFurnishing(defaultPkg.furnishing);
+      }
     }
     trackEvent("select_service", {
       city: city.name,
@@ -290,8 +322,29 @@ export default function BookingCheckoutSection({
     });
   };
 
+  const handleSelectFurnishing = (mode: "unfurnished" | "furnished") => {
+    setSelectedFurnishing(mode);
+    const matchingBhk = selectedPackage.bhk
+      ? currentService.packages.find(
+          (p) => p.furnishing === mode && p.bhk === selectedPackage.bhk
+        )
+      : undefined;
+    const fallback = currentService.packages.find((p) => p.furnishing === mode);
+    const nextPkg = matchingBhk || fallback;
+    if (nextPkg) {
+      setSelectedPackageId(nextPkg.id);
+      const validIds = new Set((nextPkg.addons || []).map((a) => a.id));
+      setSelectedAddonIds((prev) => prev.filter((id) => validIds.has(id)));
+    }
+  };
+
   const handleSelectPackage = (pkg: ServicePackage) => {
     setSelectedPackageId(pkg.id);
+    if (pkg.furnishing) {
+      setSelectedFurnishing(pkg.furnishing);
+    }
+    const validIds = new Set((pkg.addons || []).map((a) => a.id));
+    setSelectedAddonIds((prev) => prev.filter((id) => validIds.has(id)));
     trackEvent("select_package", {
       city: city.name,
       serviceId: currentService.id,
@@ -300,6 +353,14 @@ export default function BookingCheckoutSection({
       packageName: pkg.name,
       value: pkg.price,
     });
+  };
+
+  const handleToggleAddon = (addonId: string) => {
+    setSelectedAddonIds((prev) =>
+      prev.includes(addonId)
+        ? prev.filter((id) => id !== addonId)
+        : [...prev, addonId]
+    );
   };
 
   const handleDateSelect = (iso: string) => {
@@ -373,10 +434,25 @@ export default function BookingCheckoutSection({
       return;
     }
 
+    const activeAddonIds = selectedAddons.map((a) => a.id).sort();
+    const orderServiceItems = [
+      {
+        name: selectedPackage.name,
+        price: selectedPackage.price,
+        quantity: 1,
+      },
+      ...selectedAddons.map((addon) => ({
+        name: `${addon.name} (Add-on)`,
+        price: addon.price,
+        quantity: 1,
+      })),
+    ];
+
     const fingerprint = [
       city.id,
       currentService.id,
       selectedPackage.id,
+      activeAddonIds.join(","),
       selectedDate,
       selectedSlot,
       cleanPhone,
@@ -425,13 +501,7 @@ export default function BookingCheckoutSection({
             customerPhone: cleanPhone,
             customerAddress: fullAddress,
             pincode: cleanPincode,
-            services: [
-              {
-                name: selectedPackage.name,
-                price: selectedPackage.price,
-                quantity: 1,
-              },
-            ],
+            services: orderServiceItems,
             totalPrice: baseTotal,
             notes: noteParts.join(" | "),
             preferredSlot: selectedSlot,
@@ -475,7 +545,10 @@ export default function BookingCheckoutSection({
           city: city.id,
           cityLabel: city.name,
           serviceName: currentService.name,
-          packageName: selectedPackage.name,
+          packageName:
+            selectedAddons.length > 0
+              ? `${selectedPackage.name} + ${selectedAddons.map((a) => a.name).join(", ")}`
+              : selectedPackage.name,
           scheduledDate: selectedDate,
           preferredSlot: selectedSlot,
           matchedArea: "",
@@ -519,13 +592,7 @@ export default function BookingCheckoutSection({
           customerPhone: cleanPhone,
           customerAddress: fullAddress,
           pincode: cleanPincode,
-          services: [
-            {
-              name: selectedPackage.name,
-              price: selectedPackage.price,
-              quantity: 1,
-            },
-          ],
+          services: orderServiceItems,
           totalPrice: baseTotal,
           notes: noteParts.join(" | "),
           preferredSlot: selectedSlot,
@@ -588,6 +655,7 @@ export default function BookingCheckoutSection({
           city: city.id,
           serviceId: currentService.id,
           packageId: selectedPackage.id,
+          addonIds: activeAddonIds,
           quantity: 1,
           customerName: customerName.trim(),
           customerPhone: cleanPhone,
@@ -740,6 +808,11 @@ export default function BookingCheckoutSection({
                   <p className="text-xs text-[#777D77]">Service &amp; Package</p>
                   <p className="font-bold text-[#202520]">
                     {currentService.name} — {selectedPackage.name}
+                    {selectedAddons.length > 0 && (
+                      <span className="mt-0.5 block text-xs font-medium text-[#777D77]">
+                        Add-ons: {selectedAddons.map((a) => a.name).join(", ")}
+                      </span>
+                    )}
                   </p>
                 </div>
                 <div>
@@ -817,8 +890,48 @@ export default function BookingCheckoutSection({
                 <h3 className="text-base font-bold text-[#202520] sm:text-lg">
                   2. Select Package
                 </h3>
+                {hasFurnishingFilter && (
+                  <div className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-[#F8F7F1] p-1.5 ring-1 ring-[#202520]/8">
+                    {(
+                      [
+                        { id: "unfurnished", label: "Unfurnished" },
+                        { id: "furnished", label: "Fully Furnished" },
+                      ] as const
+                    ).map((tab) => {
+                      const active = selectedFurnishing === tab.id;
+                      const minPrice = Math.min(
+                        ...currentService.packages
+                          .filter((p) => p.furnishing === tab.id)
+                          .map((p) => p.price)
+                      );
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => handleSelectFurnishing(tab.id)}
+                          className={`cursor-pointer rounded-xl px-3 py-2.5 text-center transition-all ${
+                            active
+                              ? "bg-[#174C38] text-white shadow-sm"
+                              : "text-[#202520] hover:bg-white/80"
+                          }`}
+                        >
+                          <p className="text-xs font-bold sm:text-sm">
+                            {tab.label}
+                          </p>
+                          <p
+                            className={`text-[11px] ${
+                              active ? "text-[#DCE9DD]" : "text-[#777D77]"
+                            }`}
+                          >
+                            From &#8377;{minPrice.toLocaleString("en-IN")}
+                          </p>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
                 <div className="mt-4 space-y-3">
-                  {currentService.packages.map((pkg) => {
+                  {visiblePackages.map((pkg) => {
                     const isSelected = pkg.id === selectedPackage.id;
                     return (
                       <div
@@ -840,7 +953,7 @@ export default function BookingCheckoutSection({
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <span className="text-base font-bold text-[#202520]">
                                 {pkg.name}
                               </span>
@@ -859,6 +972,11 @@ export default function BookingCheckoutSection({
                             <p className="text-lg font-extrabold text-[#174C38]">
                               &#8377;{pkg.price.toLocaleString("en-IN")}
                             </p>
+                            {pkg.originalPrice && pkg.originalPrice > pkg.price && (
+                              <p className="text-xs text-[#777D77] line-through">
+                                &#8377;{pkg.originalPrice.toLocaleString("en-IN")}
+                              </p>
+                            )}
                             {pkg.isPricePlaceholder && (
                               <span className="text-[10px] text-[#777D77]">
                                 Editable tariff
@@ -868,23 +986,89 @@ export default function BookingCheckoutSection({
                         </div>
 
                         {isSelected && (
-                          <div className="mt-4 border-t border-[#202520]/10 pt-3">
-                            <p className="text-xs font-semibold uppercase tracking-wider text-[#174C38]">
-                              Package Inclusions
-                            </p>
-                            <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
-                              {pkg.inclusions.map((inc) => (
-                                <li
-                                  key={inc}
-                                  className="flex items-start gap-1.5 text-xs text-[#202520]"
-                                >
-                                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#174C38]" />
-                                  <span>{inc}</span>
-                                </li>
-                              ))}
-                            </ul>
+                          <div className="mt-4 space-y-4 border-t border-[#202520]/10 pt-3.5">
+                            {pkg.addons && pkg.addons.length > 0 && (
+                              <div onClick={(e) => e.stopPropagation()}>
+                                <p className="text-xs font-semibold uppercase tracking-wider text-[#202520]">
+                                  Optional Add-ons
+                                </p>
+                                <div className="mt-2 space-y-2">
+                                  {pkg.addons.map((addon) => {
+                                    const checked = selectedAddonIds.includes(addon.id);
+                                    return (
+                                      <label
+                                        key={addon.id}
+                                        className={`flex cursor-pointer items-start gap-2.5 rounded-xl border px-3 py-2.5 transition-colors ${
+                                          checked
+                                            ? "border-[#174C38] bg-white"
+                                            : "border-[#202520]/10 bg-white/70 hover:border-[#174C38]/40"
+                                        }`}
+                                      >
+                                        <input
+                                          type="checkbox"
+                                          checked={checked}
+                                          onChange={() => handleToggleAddon(addon.id)}
+                                          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded accent-[#174C38]"
+                                        />
+                                        <div className="min-w-0 flex-1">
+                                          <div className="flex flex-wrap items-center justify-between gap-x-2 text-xs font-semibold text-[#202520]">
+                                            <span>{addon.name}</span>
+                                            <span className="text-[#174C38]">
+                                              +&#8377;{addon.price.toLocaleString("en-IN")}
+                                            </span>
+                                          </div>
+                                          {addon.note && (
+                                            <p className="mt-1 flex items-start gap-1 text-[11px] font-medium text-amber-800">
+                                              <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-600" />
+                                              <span>{addon.note}</span>
+                                            </p>
+                                          )}
+                                        </div>
+                                      </label>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+
+                            <div>
+                              <p className="text-xs font-semibold uppercase tracking-wider text-[#174C38]">
+                                Package Inclusions
+                              </p>
+                              <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
+                                {pkg.inclusions.map((inc) => (
+                                  <li
+                                    key={inc}
+                                    className="flex items-start gap-1.5 text-xs text-[#202520]"
+                                  >
+                                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#174C38]" />
+                                    <span>{inc}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+
+                            {pkg.exclusions && pkg.exclusions.length > 0 && (
+                              <div className="rounded-xl bg-red-50/70 p-3">
+                                <p className="text-xs font-semibold uppercase tracking-wider text-red-700">
+                                  Exclusions
+                                </p>
+                                <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">
+                                  {pkg.exclusions.map((exc) => (
+                                    <li
+                                      key={exc}
+                                      className="flex items-start gap-1.5 text-xs text-[#4B524B]"
+                                    >
+                                      <X className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-600" />
+                                      <span>{exc}</span>
+                                    </li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
                             {pkg.scopeNote && (
-                              <p className="mt-2.5 rounded-lg bg-white/80 px-3 py-1.5 text-[11px] text-[#777D77]">
+                              <p className="rounded-lg bg-white/80 px-3 py-1.5 text-[11px] text-[#777D77]">
                                 {pkg.scopeNote}
                               </p>
                             )}
@@ -1126,6 +1310,14 @@ export default function BookingCheckoutSection({
                       &#8377;{selectedPackage.price.toLocaleString("en-IN")}
                     </span>
                   </div>
+                  {selectedAddons.map((addon) => (
+                    <div key={addon.id} className="flex justify-between gap-2">
+                      <span className="text-[#777D77]">{addon.name}</span>
+                      <span className="shrink-0 font-semibold text-[#202520]">
+                        +&#8377;{addon.price.toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  ))}
                   <div className="flex justify-between">
                     <span className="text-[#777D77]">
                       Equipment &amp; Supplies

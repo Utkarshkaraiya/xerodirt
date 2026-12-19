@@ -23,8 +23,6 @@ module.exports = {
       '/contact',
       '/blog',
       '/book',
-      '/booknow',
-      '/monthly-booking',
       '/myorders',
       '/partner',
       '/privacy/partner-applications',

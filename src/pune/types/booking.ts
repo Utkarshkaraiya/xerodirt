@@ -6,6 +6,13 @@ export type ServiceId =
   | "kitchen-cleaning"
   | "bathroom-subscription";
 
+export interface PackageAddon {
+  id: string;
+  name: string;
+  price: number;
+  note?: string;
+}
+
 export interface ServicePackage {
   id: string;
   name: string;
@@ -15,7 +22,11 @@ export interface ServicePackage {
   isPricePlaceholder?: boolean;
   duration: string;
   scopeNote?: string;
+  furnishing?: "unfurnished" | "furnished";
+  bhk?: "1bhk" | "2bhk" | "3bhk" | "4bhk";
+  addons?: PackageAddon[];
   inclusions: string[];
+  exclusions?: string[];
   popular?: boolean;
 }
 
