@@ -17,6 +17,11 @@ import {
   Lightbulb,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import {
+  getBundleSavings,
+  getBundleTip,
+  getCartLineSubtotal,
+} from '@/lib/bundlePricing';
 
 export default function CategoryPageClient({ category, subCategories }) {
   const [activeSubCat, setActiveSubCat] = useState(subCategories[0]?.id || '');
@@ -60,7 +65,8 @@ export default function CategoryPageClient({ category, subCategories }) {
     return {
       ...tier,
       name: `${tier.name} (+ ${chosen.map((a) => a.name).join(', ')})`,
-      price: tier.price + addonsTotal,
+      addonsTotal,
+      selectedAddons: chosen,
     };
   };
 
@@ -174,6 +180,18 @@ export default function CategoryPageClient({ category, subCategories }) {
                 const effectiveTier = buildCartTier(tierKey, tier);
                 const qty = getItemQuantity(activeSub.id, effectiveTier.name);
                 const itemId = `${activeSub.id}-${effectiveTier.name}`;
+                const displayQty = qty > 0 ? qty : 1;
+                const bundleInfo = getBundleSavings(
+                  tier.price,
+                  tier.bundlePricing,
+                  displayQty
+                );
+                const dynamicTip = getBundleTip(tier, displayQty);
+                const displayedPrice =
+                  qty > 0
+                    ? getCartLineSubtotal(effectiveTier, qty)
+                    : tier.price + addonsTotal;
+                const maxQty = tier.maxQuantity || Infinity;
                 const serviceRef = {
                   id: activeSub.id,
                   name: activeSub.name,
@@ -209,12 +227,28 @@ export default function CategoryPageClient({ category, subCategories }) {
 
                         <div className="mt-3 flex flex-wrap items-baseline gap-2.5">
                           <span className="text-2xl font-extrabold text-[#174C38]">
-                            ₹{(tier.price + addonsTotal).toLocaleString('en-IN')}
+                            ₹{displayedPrice.toLocaleString('en-IN')}
                           </span>
-                          {tier.originalPrice && tier.originalPrice > tier.price && (
-                            <span className="text-sm text-[#777D77] line-through">
-                              ₹{tier.originalPrice.toLocaleString('en-IN')}
-                            </span>
+                          {qty > 1 && bundleInfo.savings > 0 ? (
+                            <>
+                              <span className="text-sm text-[#777D77] line-through">
+                                ₹
+                                {(
+                                  bundleInfo.regularTotal +
+                                  addonsTotal * qty
+                                ).toLocaleString('en-IN')}
+                              </span>
+                              <span className="rounded-full bg-[#C7E86B]/70 px-2 py-0.5 text-[11px] font-bold text-[#174C38]">
+                                Save ₹{bundleInfo.savings.toLocaleString('en-IN')}
+                              </span>
+                            </>
+                          ) : (
+                            tier.originalPrice &&
+                            tier.originalPrice > tier.price && (
+                              <span className="text-sm text-[#777D77] line-through">
+                                ₹{tier.originalPrice.toLocaleString('en-IN')}
+                              </span>
+                            )
                           )}
                           <span className="inline-flex items-center gap-1 text-xs text-[#777D77]">
                             <Clock className="h-3.5 w-3.5" />
@@ -226,10 +260,10 @@ export default function CategoryPageClient({ category, subCategories }) {
                           {tier.description}
                         </p>
 
-                        {tier.tip && (
+                        {dynamicTip && (
                           <p className="mt-2.5 inline-flex items-start gap-1.5 rounded-xl bg-[#DCE9DD]/55 px-3 py-1.5 text-xs font-semibold text-[#174C38]">
                             <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#174C38]" />
-                            <span>Tip: {tier.tip}</span>
+                            <span>Tip: {dynamicTip}</span>
                           </p>
                         )}
 
@@ -285,9 +319,10 @@ export default function CategoryPageClient({ category, subCategories }) {
                             <span className="text-sm font-bold">{qty}</span>
                             <button
                               type="button"
+                              disabled={qty >= maxQty}
                               onClick={() => addToCart(serviceRef, effectiveTier)}
                               aria-label="Increase quantity"
-                              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 hover:bg-white/25"
+                              className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               <Plus className="h-3.5 w-3.5" />
                             </button>
@@ -413,7 +448,11 @@ export default function CategoryPageClient({ category, subCategories }) {
                         {item.tier.name} × {item.quantity}
                       </span>
                       <span className="font-semibold text-[#202520]">
-                        ₹{item.tier.price * item.quantity}
+                        ₹
+                        {getCartLineSubtotal(
+                          item.tier,
+                          item.quantity
+                        ).toLocaleString('en-IN')}
                       </span>
                     </div>
                   ))}
@@ -423,10 +462,10 @@ export default function CategoryPageClient({ category, subCategories }) {
                     ₹{cartTotal}
                   </span>
                   <Link
-                    href="/book"
+                    href="/pune#booking"
                     className="rounded-full bg-[#174C38] px-5 py-2 text-xs font-semibold text-white hover:bg-[#113A2A]"
                   >
-                    View Cart
+                    Book Now
                   </Link>
                 </div>
               </div>
@@ -479,12 +518,25 @@ export default function CategoryPageClient({ category, subCategories }) {
                 )}
             </div>
 
-            {selectedTier.tip && (
-              <p className="mt-3 flex items-start gap-1.5 rounded-xl bg-[#DCE9DD]/55 px-3.5 py-2 text-xs font-semibold text-[#174C38]">
-                <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#174C38]" />
-                <span>Tip: {selectedTier.tip}</span>
-              </p>
-            )}
+            {(() => {
+              const selectedTierQty = getItemQuantity(
+                activeSub.id,
+                buildCartTier(
+                  getTierKey(activeSub.id, selectedTier.name),
+                  selectedTier
+                ).name
+              );
+              const selectedTierTip = getBundleTip(
+                selectedTier,
+                selectedTierQty > 0 ? selectedTierQty : 1
+              );
+              return selectedTierTip ? (
+                <p className="mt-3 flex items-start gap-1.5 rounded-xl bg-[#DCE9DD]/55 px-3.5 py-2 text-xs font-semibold text-[#174C38]">
+                  <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#174C38]" />
+                  <span>Tip: {selectedTierTip}</span>
+                </p>
+              ) : null;
+            })()}
 
             {selectedTier.scopeNote && (
               <p className="mt-2.5 flex items-start gap-1.5 rounded-xl bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800 ring-1 ring-amber-200/70">
@@ -563,10 +615,10 @@ export default function CategoryPageClient({ category, subCategories }) {
               </p>
             </div>
             <Link
-              href="/book"
+              href="/pune#booking"
               className="rounded-full bg-[#174C38] px-6 py-2.5 text-sm font-semibold text-white"
             >
-              View Cart
+              Book Now
             </Link>
           </div>
         </div>

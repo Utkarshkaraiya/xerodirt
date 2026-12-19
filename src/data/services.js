@@ -1,3 +1,8 @@
+import {
+  BASIC_WASHROOM_BUNDLE_PRICING,
+  DEEP_WASHROOM_BUNDLE_PRICING,
+} from '@/lib/bundlePricing';
+
 export const services = [
   {
     id: 'bathroom-cleaning',
@@ -19,6 +24,9 @@ export const services = [
           'Machine-based cleaning may be affected due to heavy rainfall and necessary safety precautions for our team.',
         subdescription: 'Machine-based deep cleaning.',
         tip: 'Add 1 more washroom for only +₹210 extra! (2 for ₹599)',
+        bundlePricing: DEEP_WASHROOM_BUNDLE_PRICING,
+        maxQuantity: 10,
+        quantityUnitLabel: { singular: 'washroom', plural: 'washrooms' },
         addons: [
           { id: 'exhaust-fan', name: 'Exhaust fan cleaning', price: 49 },
           { id: 'partition-glass', name: 'Partition/Shower glass cleaning', price: 49 },
@@ -50,6 +58,9 @@ export const services = [
         subdescription:
           'Quick and essential cleaning without machines — ideal for daily upkeep.',
         tip: 'Add 1 more washroom for only +₹189 extra! (2 for ₹378)',
+        bundlePricing: BASIC_WASHROOM_BUNDLE_PRICING,
+        maxQuantity: 10,
+        quantityUnitLabel: { singular: 'washroom', plural: 'washrooms' },
         addons: [
           { id: 'exhaust-fan', name: 'Exhaust fan cleaning', price: 49 },
           { id: 'partition-glass', name: 'Partition/Shower glass cleaning', price: 49 },

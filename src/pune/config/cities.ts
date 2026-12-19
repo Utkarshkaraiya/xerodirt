@@ -1,4 +1,8 @@
 import { CityConfig, CityId, PackageAddon, ServicePackage } from "@/pune/types/booking";
+import {
+  BASIC_WASHROOM_BUNDLE_PRICING,
+  DEEP_WASHROOM_BUNDLE_PRICING,
+} from "@/lib/bundlePricing";
 
 const EMPTY_FURNITURE_WARNING = "Please empty all furniture before the service.";
 
@@ -82,6 +86,9 @@ function createBathroomPackages(idPrefix = "bath"): ServicePackage[] {
       duration: "1 hr",
       popular: true,
       tip: "Add 1 more washroom for only +₹210 extra! (2 for ₹599)",
+      bundlePricing: DEEP_WASHROOM_BUNDLE_PRICING,
+      maxQuantity: 10,
+      quantityUnitLabel: { singular: "washroom", plural: "washrooms" },
       addons: BATHROOM_ADDONS,
       inclusions: [
         "Full washroom cleaning including toilet seat (inside and outside)",
@@ -107,6 +114,9 @@ function createBathroomPackages(idPrefix = "bath"): ServicePackage[] {
       originalPrice: 399,
       duration: "30 mins",
       tip: "Add 1 more washroom for only +₹189 extra! (2 for ₹378)",
+      bundlePricing: BASIC_WASHROOM_BUNDLE_PRICING,
+      maxQuantity: 10,
+      quantityUnitLabel: { singular: "washroom", plural: "washrooms" },
       addons: BATHROOM_ADDONS,
       inclusions: [
         "Toilet seat cleaning (inside & outside)",

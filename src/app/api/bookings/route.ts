@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { CITIES } from "@/pune/config/cities";
 import { CityId, ServiceId } from "@/pune/types/booking";
+import { getBundleBasePrice } from "@/lib/bundlePricing";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -128,10 +129,11 @@ export async function POST(request: Request) {
     );
   }
 
+  const maxAllowedQty = packageConfig.maxQuantity || 20;
   const rawQty = body.quantity === undefined ? 1 : Number(body.quantity);
-  if (!Number.isInteger(rawQty) || rawQty < 1 || rawQty > 20) {
+  if (!Number.isInteger(rawQty) || rawQty < 1 || rawQty > maxAllowedQty) {
     return NextResponse.json(
-      { error: "Quantity must be a whole number between 1 and 20." },
+      { error: `Quantity must be a whole number between 1 and ${maxAllowedQty}.` },
       { status: 400 }
     );
   }
@@ -214,7 +216,18 @@ export async function POST(request: Request) {
     .filter((a): a is NonNullable<typeof a> => Boolean(a));
   const addonsTotal = selectedAddons.reduce((sum, a) => sum + a.price, 0);
 
-  const totalPrice = (packageConfig.price + addonsTotal) * rawQty;
+  const baseSubtotal = getBundleBasePrice(
+    packageConfig.price,
+    packageConfig.bundlePricing,
+    rawQty
+  );
+  const hasBundlePrice = baseSubtotal !== packageConfig.price * rawQty;
+  const unitLabel =
+    rawQty === 1
+      ? packageConfig.quantityUnitLabel?.singular || "unit"
+      : packageConfig.quantityUnitLabel?.plural || "units";
+
+  const totalPrice = baseSubtotal + addonsTotal * rawQty;
   const externalBookingIdRaw = String(body.externalBookingId || "").trim();
   const externalBookingId = /^[A-Za-z0-9_-]{8,100}$/.test(externalBookingIdRaw)
     ? externalBookingIdRaw
@@ -226,11 +239,17 @@ export async function POST(request: Request) {
     customerAddress,
     city: cityKey,
     services: [
-      {
-        name: packageConfig.name,
-        price: packageConfig.price,
-        quantity: rawQty,
-      },
+      hasBundlePrice
+        ? {
+            name: `${packageConfig.name} (${rawQty} ${unitLabel})`,
+            price: baseSubtotal,
+            quantity: 1,
+          }
+        : {
+            name: packageConfig.name,
+            price: packageConfig.price,
+            quantity: rawQty,
+          },
       ...selectedAddons.map((addon) => ({
         name: `${addon.name} (Add-on)`,
         price: addon.price,

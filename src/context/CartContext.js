@@ -1,5 +1,6 @@
 'use client';
 import { createContext, useContext, useState, useEffect } from 'react';
+import { getCartLineSubtotal } from '@/lib/bundlePricing';
 
 const CartContext = createContext();
 
@@ -31,7 +32,15 @@ export function CartProvider({ children }) {
 
       if (existingItemIndex >= 0) {
         const newCart = [...prev];
-        newCart[existingItemIndex].quantity += 1;
+        const existing = newCart[existingItemIndex];
+        const maxQty = existing.tier?.maxQuantity || tier?.maxQuantity;
+        if (maxQty && existing.quantity >= maxQty) {
+          return prev;
+        }
+        newCart[existingItemIndex] = {
+          ...existing,
+          quantity: existing.quantity + 1,
+        };
         return newCart;
       }
 
@@ -43,9 +52,12 @@ export function CartProvider({ children }) {
   const updateQuantity = (id, newQuantity) => {
     if (newQuantity < 1) return;
     setCartItems(prev =>
-      prev.map(item =>
-        item.id === id ? { ...item, quantity: newQuantity } : item
-      )
+      prev.map(item => {
+        if (item.id !== id) return item;
+        const maxQty = item.tier?.maxQuantity;
+        const clamped = maxQty ? Math.min(newQuantity, maxQty) : newQuantity;
+        return { ...item, quantity: clamped };
+      })
     );
   };
 
@@ -58,8 +70,11 @@ export function CartProvider({ children }) {
     setCartItems([]);
   };
 
-  // Automatically recalculate totals
-  const cartTotal = cartItems.reduce((total, item) => total + (item.tier.price * item.quantity), 0);
+  // Automatically recalculate totals (supports bundle quantity pricing + per-unit add-ons)
+  const cartTotal = cartItems.reduce(
+    (total, item) => total + getCartLineSubtotal(item.tier, item.quantity),
+    0
+  );
   const cartItemCount = cartItems.reduce((count, item) => count + item.quantity, 0);
 
   return (

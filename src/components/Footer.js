@@ -119,16 +119,6 @@ export default function Footer() {
                   Contact
                 </Link>
               </li>
-              <li>
-                <Link href="/book" className="transition-colors hover:text-[#174C38]">
-                  Cart &amp; Checkout
-                </Link>
-              </li>
-              <li>
-                <Link href="/myorders" className="transition-colors hover:text-[#174C38]">
-                  My Orders
-                </Link>
-              </li>
             </ul>
           </div>
 

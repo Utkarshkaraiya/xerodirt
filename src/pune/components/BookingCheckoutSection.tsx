@@ -21,6 +21,8 @@ import {
   Crown,
   Tag,
   Lock,
+  Minus,
+  Plus,
 } from "lucide-react";
 import {
   CityConfig,
@@ -28,6 +30,7 @@ import {
   ServiceId,
   ServicePackage,
 } from "@/pune/types/booking";
+import { getBundleSavings, getBundleTip } from "@/lib/bundlePricing";
 import { trackEvent } from "@/pune/lib/analytics";
 import { getClientAuth } from "@/pune/lib/firebase";
 import FirebaseAuthCard from "@/pune/components/FirebaseAuthCard";
@@ -125,6 +128,7 @@ export default function BookingCheckoutSection({
     "unfurnished" | "furnished"
   >("unfurnished");
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
+  const [selectedQuantity, setSelectedQuantity] = useState<number>(1);
 
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedSlot, setSelectedSlot] = useState<string>(TIME_SLOTS[0]);
@@ -240,16 +244,38 @@ export default function BookingCheckoutSection({
     visiblePackages[0] ||
     currentService.packages[0];
 
+  const hasQuantitySelector = Boolean(selectedPackage.bundlePricing);
+  const maxQuantity = selectedPackage.maxQuantity || 10;
+  const effectiveQuantity = hasQuantitySelector
+    ? Math.min(Math.max(1, selectedQuantity), maxQuantity)
+    : 1;
+  const unitLabel =
+    effectiveQuantity === 1
+      ? selectedPackage.quantityUnitLabel?.singular || "unit"
+      : selectedPackage.quantityUnitLabel?.plural || "units";
+
+  const bundlePricingSummary = getBundleSavings(
+    selectedPackage.price,
+    selectedPackage.bundlePricing,
+    effectiveQuantity
+  );
+  const packageSubtotal = bundlePricingSummary.bundleTotal;
+  const bundleSavings = bundlePricingSummary.savings;
+
   const availableAddons: PackageAddon[] = selectedPackage.addons || [];
   const selectedAddons: PackageAddon[] = availableAddons.filter((addon) =>
     selectedAddonIds.includes(addon.id)
   );
-  const addonsTotal = selectedAddons.reduce((sum, addon) => sum + addon.price, 0);
+  const addonsUnitTotal = selectedAddons.reduce(
+    (sum, addon) => sum + addon.price,
+    0
+  );
+  const addonsTotal = addonsUnitTotal * effectiveQuantity;
 
   const additionalCharges = 0;
   const baseTotal = Math.max(
     0,
-    selectedPackage.price + addonsTotal + additionalCharges
+    packageSubtotal + addonsTotal + additionalCharges
   );
 
   const paymentOptions = useMemo(
@@ -307,6 +333,7 @@ export default function BookingCheckoutSection({
     onServiceChange(svcId);
     setCheckoutStage("configure");
     setSelectedAddonIds([]);
+    setSelectedQuantity(1);
     const svc = city.services.find((s) => s.id === svcId);
     const defaultPkg =
       svc?.packages.find((p) => p.popular) || svc?.packages[0];
@@ -341,6 +368,7 @@ export default function BookingCheckoutSection({
 
   const handleSelectPackage = (pkg: ServicePackage) => {
     setSelectedPackageId(pkg.id);
+    setSelectedQuantity(1);
     if (pkg.furnishing) {
       setSelectedFurnishing(pkg.furnishing);
     }
@@ -436,16 +464,24 @@ export default function BookingCheckoutSection({
     }
 
     const activeAddonIds = selectedAddons.map((a) => a.id).sort();
+    const hasBundlePrice =
+      packageSubtotal !== selectedPackage.price * effectiveQuantity;
     const orderServiceItems = [
-      {
-        name: selectedPackage.name,
-        price: selectedPackage.price,
-        quantity: 1,
-      },
+      hasBundlePrice
+        ? {
+            name: `${selectedPackage.name} (${effectiveQuantity} ${unitLabel})`,
+            price: packageSubtotal,
+            quantity: 1,
+          }
+        : {
+            name: selectedPackage.name,
+            price: selectedPackage.price,
+            quantity: effectiveQuantity,
+          },
       ...selectedAddons.map((addon) => ({
         name: `${addon.name} (Add-on)`,
         price: addon.price,
-        quantity: 1,
+        quantity: effectiveQuantity,
       })),
     ];
 
@@ -453,6 +489,7 @@ export default function BookingCheckoutSection({
       city.id,
       currentService.id,
       selectedPackage.id,
+      `qty:${effectiveQuantity}`,
       activeAddonIds.join(","),
       selectedDate,
       selectedSlot,
@@ -546,10 +583,16 @@ export default function BookingCheckoutSection({
           city: city.id,
           cityLabel: city.name,
           serviceName: currentService.name,
-          packageName:
-            selectedAddons.length > 0
-              ? `${selectedPackage.name} + ${selectedAddons.map((a) => a.name).join(", ")}`
+          packageName: [
+            effectiveQuantity > 1
+              ? `${selectedPackage.name} (${effectiveQuantity} ${unitLabel})`
               : selectedPackage.name,
+            selectedAddons.length > 0
+              ? `+ ${selectedAddons.map((a) => a.name).join(", ")}`
+              : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
           scheduledDate: selectedDate,
           preferredSlot: selectedSlot,
           matchedArea: "",
@@ -657,7 +700,7 @@ export default function BookingCheckoutSection({
           serviceId: currentService.id,
           packageId: selectedPackage.id,
           addonIds: activeAddonIds,
-          quantity: 1,
+          quantity: effectiveQuantity,
           customerName: customerName.trim(),
           customerPhone: cleanPhone,
           customerEmail: customerEmail.trim() || undefined,
@@ -809,9 +852,15 @@ export default function BookingCheckoutSection({
                   <p className="text-xs text-[#777D77]">Service &amp; Package</p>
                   <p className="font-bold text-[#202520]">
                     {currentService.name} — {selectedPackage.name}
+                    {effectiveQuantity > 1 && (
+                      <span className="ml-1 text-xs font-semibold text-[#174C38]">
+                        ({effectiveQuantity} {unitLabel})
+                      </span>
+                    )}
                     {selectedAddons.length > 0 && (
                       <span className="mt-0.5 block text-xs font-medium text-[#777D77]">
                         Add-ons: {selectedAddons.map((a) => a.name).join(", ")}
+                        {effectiveQuantity > 1 ? ` (×${effectiveQuantity} each)` : ""}
                       </span>
                     )}
                   </p>
@@ -967,12 +1016,18 @@ export default function BookingCheckoutSection({
                             <p className="mt-0.5 text-xs text-[#777D77]">
                               {pkg.subtitle} &bull; Est. {pkg.duration}
                             </p>
-                            {pkg.tip && (
-                              <p className="mt-2 inline-flex items-start gap-1.5 rounded-lg bg-[#DCE9DD]/60 px-2.5 py-1 text-[11px] font-semibold text-[#174C38]">
-                                <Lightbulb className="mt-0.5 h-3 w-3 shrink-0 text-[#174C38]" />
-                                <span>Tip: {pkg.tip}</span>
-                              </p>
-                            )}
+                            {(() => {
+                              const dynamicTip = getBundleTip(
+                                pkg,
+                                isSelected ? effectiveQuantity : 1
+                              );
+                              return dynamicTip ? (
+                                <p className="mt-2 inline-flex items-start gap-1.5 rounded-lg bg-[#DCE9DD]/60 px-2.5 py-1 text-[11px] font-semibold text-[#174C38]">
+                                  <Lightbulb className="mt-0.5 h-3 w-3 shrink-0 text-[#174C38]" />
+                                  <span>Tip: {dynamicTip}</span>
+                                </p>
+                              ) : null;
+                            })()}
                           </div>
 
                           <div className="text-right">
@@ -994,6 +1049,59 @@ export default function BookingCheckoutSection({
 
                         {isSelected && (
                           <div className="mt-4 space-y-4 border-t border-[#202520]/10 pt-3.5">
+                            {pkg.bundlePricing && (
+                              <div
+                                onClick={(e) => e.stopPropagation()}
+                                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#174C38]/15 bg-white px-3.5 py-2.5"
+                              >
+                                <div>
+                                  <p className="text-xs font-semibold uppercase tracking-wider text-[#202520]">
+                                    Number of{" "}
+                                    {pkg.quantityUnitLabel?.plural || "units"}
+                                  </p>
+                                  <p className="text-[11px] text-[#777D77]">
+                                    {bundleSavings > 0 ? (
+                                      <span className="font-semibold text-[#174C38]">
+                                        Bundle price applied — you save &#8377;
+                                        {bundleSavings.toLocaleString("en-IN")}!
+                                      </span>
+                                    ) : (
+                                      `Up to ${maxQuantity} ${pkg.quantityUnitLabel?.plural || "units"} per booking`
+                                    )}
+                                  </p>
+                                </div>
+                                <div className="inline-flex items-center gap-2 rounded-full bg-[#174C38] px-2 py-1 text-white">
+                                  <button
+                                    type="button"
+                                    disabled={effectiveQuantity <= 1}
+                                    onClick={() =>
+                                      setSelectedQuantity((q) => Math.max(1, q - 1))
+                                    }
+                                    aria-label="Decrease quantity"
+                                    className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40"
+                                  >
+                                    <Minus className="h-3.5 w-3.5" />
+                                  </button>
+                                  <span className="min-w-[1.5rem] text-center text-sm font-bold">
+                                    {effectiveQuantity}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    disabled={effectiveQuantity >= maxQuantity}
+                                    onClick={() =>
+                                      setSelectedQuantity((q) =>
+                                        Math.min(maxQuantity, q + 1)
+                                      )
+                                    }
+                                    aria-label="Increase quantity"
+                                    className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-white/15 hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40"
+                                  >
+                                    <Plus className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+
                             {pkg.addons && pkg.addons.length > 0 && (
                               <div onClick={(e) => e.stopPropagation()}>
                                 <p className="text-xs font-semibold uppercase tracking-wider text-[#202520]">
@@ -1299,6 +1407,11 @@ export default function BookingCheckoutSection({
                     <span className="text-[#777D77]">Package</span>
                     <span className="text-right font-semibold text-[#202520]">
                       {selectedPackage.name}
+                      {effectiveQuantity > 1 && (
+                        <span className="ml-1 text-xs font-medium text-[#174C38]">
+                          ({effectiveQuantity} {unitLabel})
+                        </span>
+                      )}
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
@@ -1311,17 +1424,42 @@ export default function BookingCheckoutSection({
 
                 {/* Transparent Price Breakdown */}
                 <div className="mt-6 space-y-2.5 border-t border-[#202520]/10 pt-5 text-sm">
-                  <div className="flex justify-between">
-                    <span className="text-[#777D77]">Service Price</span>
+                  <div className="flex justify-between gap-2">
+                    <span className="text-[#777D77]">
+                      Service Price
+                      {effectiveQuantity > 1
+                        ? ` (${effectiveQuantity} ${unitLabel})`
+                        : ""}
+                    </span>
                     <span className="font-semibold text-[#202520]">
-                      &#8377;{selectedPackage.price.toLocaleString("en-IN")}
+                      {bundleSavings > 0 && (
+                        <span className="mr-1.5 text-xs font-normal text-[#777D77] line-through">
+                          &#8377;
+                          {bundlePricingSummary.regularTotal.toLocaleString("en-IN")}
+                        </span>
+                      )}
+                      &#8377;{packageSubtotal.toLocaleString("en-IN")}
                     </span>
                   </div>
+                  {bundleSavings > 0 && (
+                    <div className="flex justify-between text-xs text-[#174C38]">
+                      <span className="font-medium">
+                        Multi-{selectedPackage.quantityUnitLabel?.singular || "unit"} bundle savings
+                      </span>
+                      <span className="font-bold">
+                        &#8722;&#8377;{bundleSavings.toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  )}
                   {selectedAddons.map((addon) => (
                     <div key={addon.id} className="flex justify-between gap-2">
-                      <span className="text-[#777D77]">{addon.name}</span>
+                      <span className="text-[#777D77]">
+                        {addon.name}
+                        {effectiveQuantity > 1 ? ` × ${effectiveQuantity}` : ""}
+                      </span>
                       <span className="shrink-0 font-semibold text-[#202520]">
-                        +&#8377;{addon.price.toLocaleString("en-IN")}
+                        +&#8377;
+                        {(addon.price * effectiveQuantity).toLocaleString("en-IN")}
                       </span>
                     </div>
                   ))}

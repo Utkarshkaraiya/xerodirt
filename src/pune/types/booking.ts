@@ -23,6 +23,9 @@ export interface ServicePackage {
   duration: string;
   tip?: string;
   scopeNote?: string;
+  bundlePricing?: Record<number, number>;
+  maxQuantity?: number;
+  quantityUnitLabel?: { singular: string; plural: string };
   furnishing?: "unfurnished" | "furnished";
   bhk?: "1bhk" | "2bhk" | "3bhk" | "4bhk";
   addons?: PackageAddon[];

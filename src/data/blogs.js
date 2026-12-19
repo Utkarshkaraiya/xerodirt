@@ -53,7 +53,7 @@ export const blogPosts = [
 
       <h2>When to Call the Professionals</h2>
       <p>These daily habits keep things fresh, but deep cleaning requires professional tools, products, and expertise. At <strong>Xerodirt</strong>, our trained professionals use commercial-grade equipment to tackle stubborn stains, hidden mold, grout cleaning, and full sanitization.</p>
-      <p>We recommend a professional washroom deep clean every 2-4 weeks depending on usage. Our services start at just ₹49 — <a href="/book">book your next clean here</a>.</p>
+      <p>We recommend a professional washroom deep clean every 2-4 weeks depending on usage. Our services start at just ₹49 — <a href="/pune#booking">book your next clean here</a>.</p>
 
       <blockquote>
         <p>"A clean washroom sets the tone for the entire home. When your bathroom sparkles, everything else feels manageable."</p>
@@ -149,7 +149,7 @@ export const blogPosts = [
       </blockquote>
 
       <h2>Need Help Preparing?</h2>
-      <p>Our pre-monsoon deep cleaning packages cover everything on this list. Our trained professionals use commercial-grade products that are tough on mold but safe for your family. <a href="/book">Book your pre-monsoon clean today</a> and enter the rainy season with confidence.</p>
+      <p>Our pre-monsoon deep cleaning packages cover everything on this list. Our trained professionals use commercial-grade products that are tough on mold but safe for your family. <a href="/pune#booking">Book your pre-monsoon clean today</a> and enter the rainy season with confidence.</p>
     `,
   },
   {
@@ -221,7 +221,7 @@ export const blogPosts = [
 
       <h2>Experience the Difference</h2>
       <p>Next time you book a Xerodirt service, notice the difference — no harsh chemical smell, no residue, just a genuinely clean and fresh space. Your home will thank you, and so will the planet.</p>
-      <p><a href="/book">Book an eco-friendly clean today →</a></p>
+      <p><a href="/pune#booking">Book an eco-friendly clean today →</a></p>
     `,
   },
 ];

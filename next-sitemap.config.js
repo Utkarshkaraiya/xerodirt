@@ -22,8 +22,6 @@ module.exports = {
       '/about',
       '/contact',
       '/blog',
-      '/book',
-      '/myorders',
       '/partner',
       '/privacy/partner-applications',
       '/privacypolicy',

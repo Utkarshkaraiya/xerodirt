@@ -188,7 +188,7 @@ export default async function BlogPostPage({ params }) {
               <div className="blog-sidebar-card blog-sidebar-toc">
                 <h4>📌 Quick Links</h4>
                 <div className="blog-sidebar-links">
-                  <Link href="/book" className="btn btn-primary btn-sm" style={{ width: '100%' }}>
+                  <Link href="/pune#booking" className="btn btn-primary btn-sm" style={{ width: '100%' }}>
                     Book a Service →
                   </Link>
                   <a
