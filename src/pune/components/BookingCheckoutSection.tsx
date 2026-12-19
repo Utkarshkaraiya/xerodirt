@@ -4,7 +4,6 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { onAuthStateChanged, User } from "firebase/auth";
 import {
   Check,
-  MapPin,
   Calendar,
   Clock,
   ShieldCheck,
@@ -114,11 +113,6 @@ export default function BookingCheckoutSection({
   const [selectedPackageId, setSelectedPackageId] = useState<string>(
     currentService.packages[0].id
   );
-  const [localityInput, setLocalityInput] = useState<string>("");
-  const [serviceability, setServiceability] = useState<
-    "idle" | "checking" | "serviceable" | "unserviceable"
-  >("idle");
-  const [matchedArea, setMatchedArea] = useState<string>("");
 
   const [selectedDate, setSelectedDate] = useState<string>("");
   const [selectedSlot, setSelectedSlot] = useState<string>(TIME_SLOTS[0]);
@@ -308,49 +302,6 @@ export default function BookingCheckoutSection({
     });
   };
 
-  const checkServiceability = (queryOverride?: string) => {
-    const query = (queryOverride ?? localityInput).trim().toLowerCase();
-    if (!query) {
-      setFormError(`Please enter a ${city.name} locality or 6-digit PIN code.`);
-      return;
-    }
-    setFormError(null);
-    setServiceability("checking");
-
-    // Simulated serviceability check against city config
-    setTimeout(() => {
-      const match = city.serviceableLocalities.find(
-        (loc) =>
-          loc.name.toLowerCase().includes(query) ||
-          query.includes(loc.name.toLowerCase()) ||
-          loc.pincodes.some((pin) => pin === query)
-      );
-
-      if (match) {
-        setServiceability("serviceable");
-        setMatchedArea(`${match.name}, ${city.name}`);
-        if (/^\d{6}$/.test(query)) {
-          setPincode(query);
-        } else if (match.pincodes[0]) {
-          setPincode((prev) => prev || match.pincodes[0]);
-        }
-        trackEvent("check_serviceability", {
-          city: city.name,
-          localityOrPincode: query,
-          serviceable: true,
-        });
-      } else {
-        setServiceability("unserviceable");
-        setMatchedArea("");
-        trackEvent("check_serviceability", {
-          city: city.name,
-          localityOrPincode: query,
-          serviceable: false,
-        });
-      }
-    }, 350);
-  };
-
   const handleDateSelect = (iso: string) => {
     setSelectedDate(iso);
     trackEvent("select_date", {
@@ -371,12 +322,6 @@ export default function BookingCheckoutSection({
     e.preventDefault();
     setFormError(null);
 
-    if (serviceability !== "serviceable") {
-      setFormError(
-        `Please verify your ${city.name} locality or PIN code first.`
-      );
-      return;
-    }
     if (!customerName.trim() || customerName.trim().length < 2) {
       setFormError("Please enter your full name.");
       return;
@@ -423,7 +368,7 @@ export default function BookingCheckoutSection({
 
     if (requiresAuthForSubmit && !authUser) {
       setFormError(
-        "Please sign in with Phone OTP or Google in step 5 (Your Contact & Address Details) to complete your booking."
+        "Please sign in with Phone OTP or Google in step 4 (Your Contact & Address Details) to complete your booking."
       );
       return;
     }
@@ -456,12 +401,6 @@ export default function BookingCheckoutSection({
 
       try {
         let fullAddress = addressLine.trim();
-        if (
-          matchedArea &&
-          !fullAddress.toLowerCase().includes(matchedArea.toLowerCase())
-        ) {
-          fullAddress = `${fullAddress}, ${matchedArea}`;
-        }
         if (cleanPincode && !fullAddress.includes(cleanPincode)) {
           fullAddress = `${fullAddress} - ${cleanPincode}`;
         }
@@ -539,7 +478,7 @@ export default function BookingCheckoutSection({
           packageName: selectedPackage.name,
           scheduledDate: selectedDate,
           preferredSlot: selectedSlot,
-          matchedArea,
+          matchedArea: "",
           completionPin: createdOrder.completionPin,
           createdAt: Date.now(),
         });
@@ -563,12 +502,6 @@ export default function BookingCheckoutSection({
     if (authUser) {
       try {
         let fullAddress = addressLine.trim();
-        if (
-          matchedArea &&
-          !fullAddress.toLowerCase().includes(matchedArea.toLowerCase())
-        ) {
-          fullAddress = `${fullAddress}, ${matchedArea}`;
-        }
         if (cleanPincode && !fullAddress.includes(cleanPincode)) {
           fullAddress = `${fullAddress} - ${cleanPincode}`;
         }
@@ -660,7 +593,6 @@ export default function BookingCheckoutSection({
           customerPhone: cleanPhone,
           customerEmail: customerEmail.trim() || undefined,
           customerAddress: addressLine.trim(),
-          locality: matchedArea || undefined,
           pincode: cleanPincode || undefined,
           scheduledDate: selectedDate,
           preferredSlot: selectedSlot,
@@ -811,8 +743,8 @@ export default function BookingCheckoutSection({
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#777D77]">Locality</p>
-                  <p className="font-bold text-[#202520]">{matchedArea}</p>
+                  <p className="text-xs text-[#777D77]">City</p>
+                  <p className="font-bold text-[#202520]">{city.name}</p>
                 </div>
                 <div>
                   <p className="text-xs text-[#777D77]">Date &amp; Time Slot</p>
@@ -852,7 +784,7 @@ export default function BookingCheckoutSection({
             onSubmit={handleSubmitBooking}
             className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-start"
           >
-            {/* Left 7 Columns: Steps 1 to 7 */}
+            {/* Left 7 Columns: Steps 1 to 4 */}
             <div className="space-y-6 lg:col-span-7">
               {/* Step 1: Select Service */}
               <div className="rounded-3xl bg-white p-6 shadow-xs ring-1 ring-[#202520]/8 sm:p-7">
@@ -964,89 +896,11 @@ export default function BookingCheckoutSection({
                 </div>
               </div>
 
-              {/* Step 3 & 4: Serviceability Check */}
-              <div className="rounded-3xl bg-white p-6 shadow-xs ring-1 ring-[#202520]/8 sm:p-7">
-                <h3 className="flex items-center gap-2 text-base font-bold text-[#202520] sm:text-lg">
-                  <MapPin className="h-4 w-4 text-[#174C38]" />
-                  3. Check {city.name} Serviceability
-                </h3>
-                <p className="mt-1 text-xs text-[#777D77]">
-                  Enter your locality (e.g.,{" "}
-                  {city.serviceableLocalities
-                    .slice(0, 3)
-                    .map((l) => l.name)
-                    .join(", ")}
-                  ) or 6-digit PIN code.
-                </p>
-
-                <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
-                  <input
-                    type="text"
-                    value={localityInput}
-                    onChange={(e) => {
-                      setLocalityInput(e.target.value);
-                      if (serviceability !== "idle") setServiceability("idle");
-                    }}
-                    placeholder={`e.g. ${city.serviceableLocalities[0]?.name} or ${city.serviceableLocalities[0]?.pincodes[0]}`}
-                    className="h-11 flex-1 rounded-xl border border-[#202520]/15 bg-[#F8F7F1] px-4 text-sm text-[#202520] placeholder:text-[#777D77] focus:border-[#174C38] focus:bg-white focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => checkServiceability()}
-                    disabled={serviceability === "checking"}
-                    className="inline-flex h-11 cursor-pointer items-center justify-center rounded-xl bg-[#174C38] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#113A2A] disabled:opacity-60"
-                  >
-                    {serviceability === "checking" ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      "Check Availability"
-                    )}
-                  </button>
-                </div>
-
-                {/* Quick Locality Chips */}
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {city.serviceableLocalities.map((loc) => (
-                    <button
-                      key={loc.name}
-                      type="button"
-                      onClick={() => {
-                        setLocalityInput(loc.name);
-                        checkServiceability(loc.name);
-                      }}
-                      className="cursor-pointer rounded-full bg-[#F8F7F1] px-3 py-1 text-xs font-medium text-[#202520] ring-1 ring-[#202520]/10 hover:bg-[#DCE9DD]"
-                    >
-                      {loc.name}
-                    </button>
-                  ))}
-                </div>
-
-                {serviceability === "serviceable" && (
-                  <div className="mt-3 flex items-center gap-2 rounded-xl bg-[#DCE9DD]/70 px-3.5 py-2.5 text-xs font-semibold text-[#174C38]">
-                    <CheckCircle2 className="h-4 w-4 shrink-0" />
-                    <span>
-                      Great news! XeroDirt crew is available in {matchedArea}.
-                    </span>
-                  </div>
-                )}
-
-                {serviceability === "unserviceable" && (
-                  <div className="mt-3 flex items-center gap-2 rounded-xl bg-amber-50 px-3.5 py-2.5 text-xs font-medium text-amber-900 ring-1 ring-amber-200">
-                    <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
-                    <span>
-                      We couldn&apos;t match that area automatically. Try one of
-                      our active {city.name} hubs above or call{" "}
-                      {city.contact.phonePrimary}.
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Step 5 & 6: Date & Time Slot */}
+              {/* Step 3: Date & Time Slot */}
               <div className="rounded-3xl bg-white p-6 shadow-xs ring-1 ring-[#202520]/8 sm:p-7">
                 <h3 className="flex items-center gap-2 text-base font-bold text-[#202520] sm:text-lg">
                   <Calendar className="h-4 w-4 text-[#174C38]" />
-                  4. Pick Date &amp; Time Slot
+                  3. Pick Date &amp; Time Slot
                 </h3>
 
                 <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-7">
@@ -1094,10 +948,10 @@ export default function BookingCheckoutSection({
                 </div>
               </div>
 
-              {/* Step 7: Contact & Address Details */}
+              {/* Step 4: Contact & Address Details */}
               <div className="rounded-3xl bg-white p-6 shadow-xs ring-1 ring-[#202520]/8 sm:p-7">
                 <h3 className="text-base font-bold text-[#202520] sm:text-lg">
-                  5. Your Contact &amp; Address Details
+                  4. Your Contact &amp; Address Details
                 </h3>
                 <div className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div>
@@ -1260,12 +1114,6 @@ export default function BookingCheckoutSection({
                     <span className="text-[#777D77]">Slot</span>
                     <span className="text-right font-semibold text-[#202520]">
                       {selectedDate} &bull; {selectedSlot}
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <span className="text-[#777D77]">Locality</span>
-                    <span className="font-semibold text-[#202520]">
-                      {matchedArea || "Pending check"}
                     </span>
                   </div>
                 </div>

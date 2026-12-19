@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Terms and Conditions — Xerodirt Professional Cleaning',
+  title: 'Terms and Conditions â€” Xerodirt Professional Cleaning',
   description: 'Learn about Xerodirt, Pune\'s trusted professional cleaning service provider. Our mission, values, and commitment to cleanliness.',
 };
 
@@ -24,7 +24,7 @@ export default function TermsOfServicePage() {
                 
                  
                <p></p>
-                <div className="space-y-8 text-gray-300 leading-relaxed">
+                <div className="space-y-8 text-[#4B524B] leading-relaxed">
 
                                     <div>
                                         <p>
@@ -39,18 +39,18 @@ export default function TermsOfServicePage() {
                                         2. This document is published in accordance with the provisions of Rule 3 (1)
                                         of the Information Technology (Intermediaries guidelines) Rules, 2011 that
                                         require publishing the rules and regulations, privacy policy and Terms of
-                                        Use for access or usage of domain name <b class="text-black"> https://xerodirt.com/ </b>('Website'),
+                                        Use for access or usage of domain name <b className="text-[#202520]"> https://xerodirt.com/ </b>('Website'),
                                         including the related mobile site and mobile application (hereinafter
                                         referred to as 'Platform').
                                         </p>
 
                                         <p className="mt-3">
-                                        3. The Platform is owned by <b class="text-black"> 9826614177</b>, a company incorporated under the Companies Act,
+                                        3. The Platform is owned by <b className="text-[#202520]"> 9826614177</b>, a company incorporated under the Companies Act,
                                         1956 with its registered office at:
                                         
 
                                         
-                                        <b class="text-black"> Phase 3, Hinjawadi Rajiv Gandhi Infotech Park,
+                                        <b className="text-[#202520]"> Phase 3, Hinjawadi Rajiv Gandhi Infotech Park,
                                         Hinjawadi, Man, Maharashtra 411057 </b>
                                         
                                          (hereinafter referred to as 'Platform Owner', 'we', 'us', 'our').
@@ -84,7 +84,7 @@ export default function TermsOfServicePage() {
                                         agreed to become a user/buyer on the Platform.
                                         </p>
 
-                                        <p className="mt-3 font-medium text-white">
+                                        <p className="mt-3 font-medium text-[#202520]">
                                         6. ACCESSING, BROWSING OR OTHERWISE USING THE PLATFORM INDICATES YOUR
                                         AGREEMENT TO ALL THE TERMS AND CONDITIONS UNDER THESE TERMS OF USE,
                                         SO PLEASE READ THE TERMS OF USE CAREFULLY BEFORE PROCEEDING.

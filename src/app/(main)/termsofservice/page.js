@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Terms Of Service — Xerodirt Professional Cleaning',
+  title: 'Terms Of Service â€” Xerodirt Professional Cleaning',
   description: 'Learn about Xerodirt, Pune\'s trusted professional cleaning service provider. Our mission, values, and commitment to cleanliness.',
 };
 
@@ -24,22 +24,22 @@ export default function TermsOfServicePage() {
                 
                  
                <p></p>
-                <div className="space-y-8 text-gray-300 leading-relaxed">
+                <div className="space-y-8 text-[#4B524B] leading-relaxed">
 
                     <div>
-                        <h2 className="text-xl tracking-tight text-white mb-3">
+                        <h2 className="text-xl tracking-tight text-[#202520] mb-3">
                         1. Acceptance of Terms
                         </h2>
 
                         <p>
-                        By using Xerodirt’s website, mobile application, or booking our
+                        By using Xerodirtâ€™s website, mobile application, or booking our
                         cleaning services, you agree to comply with these Terms of Service.
                         </p>
                     </div>
 
 
                     <div>
-                        <h2 className="text-xl tracking-tight text-white mb-3">
+                        <h2 className="text-xl tracking-tight text-[#202520] mb-3">
                         2. Services Offered
                         </h2>
 
@@ -52,7 +52,7 @@ export default function TermsOfServicePage() {
 
 
                     <div>
-                        <h2 className="text-xl tracking-tight text-white mb-3">
+                        <h2 className="text-xl tracking-tight text-[#202520] mb-3">
                         3. Bookings & Appointments
                         </h2>
 
@@ -66,7 +66,7 @@ export default function TermsOfServicePage() {
 
 
                     <div>
-                        <h2 className="text-xl tracking-tight text-white mb-3">
+                        <h2 className="text-xl tracking-tight text-[#202520] mb-3">
                         4. Pricing & Payments
                         </h2>
 
@@ -80,7 +80,7 @@ export default function TermsOfServicePage() {
 
 
                     <div>
-                        <h2 className="text-xl tracking-tight text-white mb-3">
+                        <h2 className="text-xl tracking-tight text-[#202520] mb-3">
                         5. Cancellation & Rescheduling
                         </h2>
 
@@ -93,7 +93,7 @@ export default function TermsOfServicePage() {
 
 
                     <div>
-                        <h2 className="text-xl tracking-tight text-white mb-3">
+                        <h2 className="text-xl tracking-tight text-[#202520] mb-3">
                         6. Customer Responsibilities
                         </h2>
 
@@ -106,7 +106,7 @@ export default function TermsOfServicePage() {
 
 
                     <div>
-                        <h2 className="text-xl tracking-tight text-white mb-3">
+                        <h2 className="text-xl tracking-tight text-[#202520] mb-3">
                         7. Limitation of Liability
                         </h2>
 
@@ -120,7 +120,7 @@ export default function TermsOfServicePage() {
 
 
                     <div>
-                        <h2 className="text-xl tracking-tight text-white mb-3">
+                        <h2 className="text-xl tracking-tight text-[#202520] mb-3">
                         8. Privacy & Data Usage
                         </h2>
 
@@ -132,7 +132,7 @@ export default function TermsOfServicePage() {
 
 
                     <div>
-                        <h2 className="text-xl tracking-tight text-white mb-3">
+                        <h2 className="text-xl tracking-tight text-[#202520] mb-3">
                         9. Changes to Terms
                         </h2>
 
@@ -145,7 +145,7 @@ export default function TermsOfServicePage() {
 
 
                     <div>
-                        <h2 className="text-xl tracking-tight text-white mb-3">
+                        <h2 className="text-xl tracking-tight text-[#202520] mb-3">
                         10. Contact Us
                         </h2>
 
@@ -154,7 +154,7 @@ export default function TermsOfServicePage() {
                         please contact us at:
                         </p>
 
-                        <p className="mt-3 font-medium text-white">
+                        <p className="mt-3 font-medium text-[#202520]">
                         info@xerodirt.com
                         </p>
                     </div>

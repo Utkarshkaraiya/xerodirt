@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Privacy Policy — Xerodirt Professional Cleaning',
+  title: 'Privacy Policy â€” Xerodirt Professional Cleaning',
   description: 'Learn about Xerodirt, Pune\'s trusted professional cleaning service provider. Our mission, values, and commitment to cleanliness.',
 };
 
@@ -24,19 +24,19 @@ export default function TermsOfServicePage() {
                 
                  
                <p></p>
-                <div className="space-y-8 text-gray-300 leading-relaxed">
+                <div className="space-y-8 text-[#4B524B] leading-relaxed">
 
                                     <div>
                                         <h3>Introduction</h3>
                                         <p>
                                         This Privacy Policy describes how 
                                        
-                                        <b class="text-black"> 9826614177</b>
+                                        <b className="text-[#202520]"> 9826614177</b>
                                         and its affiliates (collectively "
-                                        <b class="text-black"> 9826614177</b>
+                                        <b className="text-[#202520]"> 9826614177</b>
                                         , we, our, us") 
                                         collect, use, share, protect or otherwise process your information/ personal data through our website 
-                                        <b class="text-black"> https://xerodirt.com/ </b>
+                                        <b className="text-[#202520]"> https://xerodirt.com/ </b>
                                         (hereinafter referred to as 
                                         Platform
                                         ). Please note that you may be able to browse 
@@ -64,9 +64,9 @@ export default function TermsOfServicePage() {
                                         This information is compiled and analysed on an aggregated basis. We will also collect your information 
                                         related to your transactions on Platform and such third-party business partner platforms. When such a 
                                         third-party business partner collects your personal data directly from you, you will be governed by their 
-                                        privacy policies. We shall not be responsible for the third-party business partner’s privacy practices or 
+                                        privacy policies. We shall not be responsible for the third-party business partnerâ€™s privacy practices or 
                                         the content of their privacy policies, and we request you to read their privacy policies prior to disclosing 
-                                        any information. If you receive an email, a call from a person/association claiming to be <b class="text-black"> 9826614177 </b>
+                                        any information. If you receive an email, a call from a person/association claiming to be <b className="text-[#202520]"> 9826614177 </b>
                                         seeking any personal data like debit/credit card PIN, net-banking or mobile banking password, we 
                                         request you to never provide such information. If you have already revealed such information, report it 
                                         immediately to an appropriate law enforcement agency.
@@ -83,7 +83,7 @@ export default function TermsOfServicePage() {
                                         these products/services may be affected in the event permission is not provided to us.
                                         </p>
                                              <h3>Sharing</h3>
-                                        <p className="mt-3 font-medium text-white">
+                                        <p className="mt-3 font-medium text-[#202520]">
                                         We may share your personal data internally within our group entities, our other corporate 
                                         entities, and affiliates to provide you access to the services and products offered by them. These entities 
                                         and affiliates may market to you as a result of such sharing unless you explicitly opt-out. We may 
@@ -130,7 +130,7 @@ export default function TermsOfServicePage() {
                                         continue to retain your data in anonymised form for analytical and research purposes.
                                         </p>
                                           <h3>Your Rights</h3>
-                                        <p className="mt-3 font-medium text-white">
+                                        <p className="mt-3 font-medium text-[#202520]">
                                         You may access, rectify, and update your personal data directly through the functionalities 
                                         provided on the Platform.
                                         </p>
@@ -148,8 +148,8 @@ export default function TermsOfServicePage() {
                                         marketing channels, business partners and other third parties) to contact you through SMS, instant 
                                         messaging apps, call and/or e-mail for the purposes specified in this Privacy Policy. You have an option 
                                         to withdraw your consent that you have already provided by writing to the Grievance Officer at the 
-                                        contact information provided below. Please mention “Withdrawal of consent for processing personal 
-                                        data” in your subject line of your communication. We may verify such requests before acting on our 
+                                        contact information provided below. Please mention â€œWithdrawal of consent for processing personal 
+                                        dataâ€ in your subject line of your communication. We may verify such requests before acting on our 
                                         request. However, please note that your withdrawal of consent will not be retrospective and will be in 
                                         accordance with the Terms of Use, this Privacy Policy, and applicable laws. In the event you withdraw 
                                         consent given to us under this Privacy Policy, we reserve the right to restrict or deny the provision of our 

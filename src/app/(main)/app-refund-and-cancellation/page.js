@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Refund and Cancellation Policy — Xerodirt Professional Cleaning',
+  title: 'Refund and Cancellation Policy â€” Xerodirt Professional Cleaning',
   description: 'Learn about Xerodirt, Pune\'s trusted professional cleaning service provider. Our mission, values, and commitment to cleanliness.',
 };
 
@@ -24,7 +24,7 @@ export default function TermsOfServicePage() {
                 
                  
                <p></p>
-                <div className="space-y-8 text-gray-300 leading-relaxed">
+                <div className="space-y-8 text-[#4B524B] leading-relaxed">
 
                                     <div>
                                         

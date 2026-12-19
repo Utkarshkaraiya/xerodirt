@@ -1,36 +1,46 @@
 import './globals.css';
 import Script from 'next/script';
+import { Inter } from 'next/font/google';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 import RevealOnScroll from '@/components/RevealOnScroll';
 import { CartProvider } from '@/context/CartContext';
 
+const inter = Inter({
+  variable: '--font-inter',
+  subsets: ['latin'],
+  display: 'swap',
+  preload: true,
+});
+
 export const metadata = {
-  title: 'Xerodirt — Professional Cleaning Services in Pune & Bangalore',
-  description: 'On-demand washroom, kitchen, flat, and home cleaning services in Pune & Bangalore. Affordable, professional, and reliable. Book now starting at ₹49!',
+  title: 'XeroDirt — Professional Cleaning Services in Pune & Bangalore',
+  description: 'On-demand washroom, kitchen, flat, and home cleaning services in Pune & Bangalore. Affordable, professional, and reliable. Book trained home cleaning experts online.',
   icons: {
     icon: '/xerodirt-favicon.ico',
   },
-  keywords: 'cleaning services pune, washroom cleaning, flat cleaning, kitchen cleaning, home cleaning pune, xerodirt',
+  keywords: 'cleaning services pune, cleaning services bangalore, washroom cleaning, flat cleaning, kitchen cleaning, home cleaning, xerodirt',
   openGraph: {
-    title: 'Xerodirt — Professional Cleaning Services in Pune & Bangalore',
-    description: 'On-demand washroom, kitchen, flat, and home cleaning services in Pune & Bangalore.',
+    title: 'XeroDirt — Professional Cleaning Services in Pune & Bangalore',
+    description: 'Professional cleaning. Trusted people. Honest prices. Book home, bathroom, and kitchen cleaning in Pune & Bangalore.',
     type: 'website',
+    locale: 'en_IN',
+    siteName: 'XeroDirt',
   },
-}
+};
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} scroll-smooth`}>
       <head>
         <link rel="icon" href="/xerodirt-favicon.ico" />
       </head>
 
-      <body>
+      <body className="flex min-h-screen flex-col bg-[#F8F7F1] font-sans text-[#202520] antialiased selection:bg-[#C7E86B] selection:text-[#174C38]">
         <CartProvider>
           <Navbar />
-          <main>{children}</main>
+          <main className="flex-1">{children}</main>
           <Footer />
           <WhatsAppButton />
           <RevealOnScroll />

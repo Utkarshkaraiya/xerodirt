@@ -17,7 +17,6 @@ import BookingCheckoutSection from "@/pune/components/BookingCheckoutSection";
 import FaqSection from "@/pune/components/FaqSection";
 import FinalCtaSection from "@/pune/components/FinalCtaSection";
 import Footer from "@/pune/components/Footer";
-import MobileStickyCta from "@/pune/components/MobileStickyCta";
 
 interface CityLandingPageProps {
   initialCityId?: CityId;
@@ -107,9 +106,6 @@ export default function CityLandingPage({
       </main>
 
       <Footer city={city} />
-
-      {/* Mobile Sticky Bottom Booking CTA */}
-      <MobileStickyCta onBookClick={scrollToBooking} />
     </div>
   );
 }

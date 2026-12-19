@@ -1,3 +1,5 @@
+import { FaWhatsapp } from 'react-icons/fa';
+
 export default function WhatsAppButton() {
   return (
     <a
@@ -8,7 +10,7 @@ export default function WhatsAppButton() {
       aria-label="Chat on WhatsApp"
       id="whatsapp-float"
     >
-      💬
+      <FaWhatsapp className="h-6 w-6" />
     </a>
   );
 }

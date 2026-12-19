@@ -8,7 +8,7 @@ interface FooterProps {
 
 export default function Footer({ city }: FooterProps) {
   return (
-    <footer className="border-t border-[#202520]/10 bg-[#F8F7F1] pb-24 pt-12 sm:pb-12">
+    <footer className="border-t border-[#202520]/10 bg-[#F8F7F1] py-12">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-8 md:grid-cols-3">
           <div>
