@@ -334,7 +334,7 @@ export const CITIES: Record<CityId, CityConfig> = {
     id: "pune",
     name: "Pune",
     state: "Maharashtra",
-    heroHeadline: "Pune, Don't Let Dust Become Your Permanent Roommate.",
+    heroHeadline: "Pune & Bangalore, Life's Too Short for a Messy Home.",
     heroSubheadline:
       "Your home deserves more than a quick clean. Get professional home cleaning by trained experts and spend your weekends doing what you actually love.",
     heroImage: "/images/hero-apartment.jpg",

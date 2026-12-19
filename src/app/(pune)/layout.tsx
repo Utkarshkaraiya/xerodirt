@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "XeroDirt Pune | Professional Home Cleaning Services",
     description:
-      "Pune, don't let dust become your permanent roommate. Book trusted home cleaning online with transparent pricing.",
+      "Pune & Bangalore, Life's Too Short for a Messy Home. Book trusted home cleaning online with transparent pricing.",
     type: "website",
     locale: "en_IN",
     siteName: "XeroDirt",
