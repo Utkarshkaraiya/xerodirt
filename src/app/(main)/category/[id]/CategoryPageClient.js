@@ -14,6 +14,7 @@ import {
   Plus,
   Minus,
   AlertTriangle,
+  Lightbulb,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 
@@ -29,6 +30,7 @@ export default function CategoryPageClient({ category, subCategories }) {
     subCategories.find((s) => s.id === activeSubCat) || subCategories[0];
 
   const hasFurnishingOptions = activeSub?.tiers?.some((t) => t.furnishing);
+  const hasExplicitPopular = activeSub?.tiers?.some((t) => t.popular);
   const visibleTiers =
     hasFurnishingOptions && furnishingFilter !== 'all'
       ? activeSub.tiers.filter((t) => t.furnishing === furnishingFilter)
@@ -185,7 +187,10 @@ export default function CategoryPageClient({ category, subCategories }) {
                   >
                     <div className="flex flex-col justify-between gap-5 sm:flex-row">
                       <div className="flex-1">
-                        {(tier.popular || (!hasFurnishingOptions && i === 0)) && (
+                        {(tier.popular ||
+                          (!hasFurnishingOptions &&
+                            !hasExplicitPopular &&
+                            i === 0)) && (
                           <span className="mb-2 inline-flex rounded-full bg-[#C7E86B] px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#174C38]">
                             Bestseller
                           </span>
@@ -220,6 +225,20 @@ export default function CategoryPageClient({ category, subCategories }) {
                         <p className="mt-2.5 text-sm leading-relaxed text-[#4B524B]">
                           {tier.description}
                         </p>
+
+                        {tier.tip && (
+                          <p className="mt-2.5 inline-flex items-start gap-1.5 rounded-xl bg-[#DCE9DD]/55 px-3 py-1.5 text-xs font-semibold text-[#174C38]">
+                            <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#174C38]" />
+                            <span>Tip: {tier.tip}</span>
+                          </p>
+                        )}
+
+                        {tier.scopeNote && (
+                          <p className="mt-2 flex items-start gap-1.5 text-xs font-medium text-amber-800">
+                            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                            <span>{tier.scopeNote}</span>
+                          </p>
+                        )}
 
                         <button
                           type="button"
@@ -459,6 +478,20 @@ export default function CategoryPageClient({ category, subCategories }) {
                   </span>
                 )}
             </div>
+
+            {selectedTier.tip && (
+              <p className="mt-3 flex items-start gap-1.5 rounded-xl bg-[#DCE9DD]/55 px-3.5 py-2 text-xs font-semibold text-[#174C38]">
+                <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#174C38]" />
+                <span>Tip: {selectedTier.tip}</span>
+              </p>
+            )}
+
+            {selectedTier.scopeNote && (
+              <p className="mt-2.5 flex items-start gap-1.5 rounded-xl bg-amber-50 px-3.5 py-2 text-xs font-medium text-amber-800 ring-1 ring-amber-200/70">
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" />
+                <span>{selectedTier.scopeNote}</span>
+              </p>
+            )}
 
             {selectedTier.addons?.length > 0 && (
               <div className="mt-5 rounded-2xl bg-white p-5 ring-1 ring-[#202520]/10">

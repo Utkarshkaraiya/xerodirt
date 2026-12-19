@@ -60,6 +60,147 @@ const UNFURNISHED_EXCLUSIONS: string[] = [
   ...FURNISHED_EXCLUSIONS,
 ];
 
+const BATHROOM_ADDONS: PackageAddon[] = [
+  { id: "exhaust-fan", name: "Exhaust fan cleaning", price: 49 },
+  { id: "partition-glass", name: "Partition/Shower glass cleaning", price: 49 },
+];
+
+const KITCHEN_ADDONS: PackageAddon[] = [
+  { id: "exhaust-fan", name: "Exhaust fan cleaning", price: 99 },
+  { id: "chimney-deep", name: "Chimney deep cleaning", price: 299 },
+];
+
+function createBathroomPackages(idPrefix = "bath"): ServicePackage[] {
+  return [
+    {
+      id: `${idPrefix}-deep`,
+      name: "Deep Washroom Cleaning",
+      subtitle:
+        "Machine-based deep cleaning. May be affected due to heavy rainfall and necessary safety precautions for our team.",
+      price: 389,
+      originalPrice: 699,
+      duration: "1 hr",
+      popular: true,
+      tip: "Add 1 more washroom for only +₹210 extra! (2 for ₹599)",
+      addons: BATHROOM_ADDONS,
+      inclusions: [
+        "Full washroom cleaning including toilet seat (inside and outside)",
+        "Deep floor clean, sink, tiles, taps, mirrors",
+        "Heavy stain and hard water deposit removal from tiles, fittings, and grout lines",
+        "Buffing machine used for deep floor scrubbing",
+        "Disinfection of all touchpoints — handles, taps, and flush areas",
+      ],
+      exclusions: [
+        "Acid damage, permanent stains, or etched surfaces",
+        "Ceiling cleaning",
+        "Shower glass cleaning",
+        "Heavy mineral restoration",
+        "Cement and Paint Marks",
+      ],
+    },
+    {
+      id: `${idPrefix}-basic`,
+      name: "Basic Washroom Cleaning",
+      subtitle:
+        "Quick and essential cleaning without machines — ideal for daily upkeep.",
+      price: 189,
+      originalPrice: 399,
+      duration: "30 mins",
+      tip: "Add 1 more washroom for only +₹189 extra! (2 for ₹378)",
+      addons: BATHROOM_ADDONS,
+      inclusions: [
+        "Toilet seat cleaning (inside & outside)",
+        "Washbasin cleaning",
+      ],
+      exclusions: [
+        "Machine cleaning",
+        "Hard stain removal",
+        "Shower marks and glass cleaning",
+        "Tile scrubbing, floor scrubbing",
+        "Acid damage, permanent stains, or etched surfaces",
+        "Cement and Paint Marks",
+      ],
+    },
+  ];
+}
+
+function createKitchenPackages(idPrefix = "kitchen"): ServicePackage[] {
+  return [
+    {
+      id: `${idPrefix}-deep`,
+      name: "Basic Kitchen Deep Cleaning",
+      subtitle:
+        "Thorough oil, grease & hygiene-focused cleaning for empty kitchens.",
+      price: 499,
+      originalPrice: 1299,
+      duration: "1-2 hrs",
+      addons: KITCHEN_ADDONS,
+      inclusions: [
+        "Deep cleaning of kitchen platform & slab",
+        "Sink & drainage area cleaning",
+        "Tiles / backsplash degreasing and scrubbing",
+        "Floor deep cleaning and mopping",
+      ],
+      exclusions: [
+        "Kitchen trolleys and cabinets (inside & outside)",
+        "Appliance interior cleaning (oven, microwave, refrigerator, etc.)",
+        "Stove, chimney exterior or interior cleaning",
+        "Acid damage, permanent stains, or etched surfaces",
+        "Repair, polishing, or replacement work",
+      ],
+    },
+    {
+      id: `${idPrefix}-modular`,
+      name: "Modular Kitchen Deep Cleaning",
+      subtitle:
+        "Intensive removal of oil, grease, and food residue from modular kitchens (Upto 7 Cabinets/Trollies).",
+      price: 1099,
+      originalPrice: 1999,
+      duration: "2-3 hrs",
+      popular: true,
+      scopeNote: "Empty Kitchen required before service.",
+      addons: KITCHEN_ADDONS,
+      inclusions: [
+        "Platform & slab deep cleaning",
+        "Sink & drainage area cleaning",
+        "Tiles / backsplash degreasing",
+        "Cabinet/trolley cleaning (inside & outside)",
+        "If the kitchen trolley is removable, we will remove, clean, and refit it",
+        "Floor cleaning",
+      ],
+      exclusions: [
+        "Empty Kitchen required before service. Appliance interior",
+        "Stove, chimney exterior cleaning",
+        "Acid damage, permanent stains, or etched surfaces",
+      ],
+    },
+    {
+      id: `${idPrefix}-large`,
+      name: "Large Kitchen Deep Cleaning",
+      subtitle:
+        "Comprehensive deep cleaning for large kitchens with more than 7 cabinets — intensive degreasing & deep cleaning for spacious kitchens.",
+      price: 1699,
+      originalPrice: 2499,
+      duration: "3-4 hrs",
+      scopeNote: "Empty Kitchen required before service.",
+      addons: KITCHEN_ADDONS,
+      inclusions: [
+        "Deep cleaning of kitchen platform & slab",
+        "Sink & drainage area cleaning",
+        "Tiles / backsplash degreasing and scrubbing",
+        "Floor deep cleaning and mopping",
+        "Kitchen trolleys/cabinets (inside & outside)",
+      ],
+      exclusions: [
+        "Empty Kitchen required before service. Appliance interior cleaning (oven, microwave, refrigerator, etc.)",
+        "Stove, chimney exterior or interior cleaning",
+        "Acid damage, permanent stains, or etched surfaces",
+        "Repair, polishing, or replacement work",
+      ],
+    },
+  ];
+}
+
 function createFlatPackages(idPrefix = "flat"): ServicePackage[] {
   return [
     {
@@ -245,34 +386,7 @@ export const CITIES: Record<CityId, CityConfig> = {
         image: "/images/service-bathroom.jpg",
         imageAlt: "Sparkling clean modern Indian bathroom with glass partition",
         ctaLabel: "Book Bathroom Cleaning",
-        packages: [
-          {
-            id: "bath-basic",
-            name: "Basic Washroom Cleaning",
-            subtitle: "Quick manual surface refresh (without machines)",
-            price: 189,
-            duration: "35 – 45 mins",
-            inclusions: [
-              "WC, washbasin & tap surface cleaning",
-              "Floor mopping & drain clear-out",
-              "Mirror & basic tile wipe-down",
-            ],
-          },
-          {
-            id: "bath-deep",
-            name: "Deep Washroom Cleaning (Per Bathroom)",
-            subtitle: "Machine-assisted hard water stain removal & sanitization",
-            price: 389,
-            duration: "60 mins",
-            popular: true,
-            inclusions: [
-              "Single-disc machine tile & grout scrubbing",
-              "Hard-water limescale removal from taps & glass partitions",
-              "Exhaust fan, geyser exterior & door sanitization",
-              "Eco-friendly disinfectant & odour neutralization",
-            ],
-          },
-        ],
+        packages: createBathroomPackages("bath"),
       },
       {
         id: "kitchen-cleaning",
@@ -285,48 +399,7 @@ export const CITIES: Record<CityId, CityConfig> = {
         image: "/images/service-kitchen.jpg",
         imageAlt: "Clean modern Indian modular kitchen with granite counter",
         ctaLabel: "Book Kitchen Cleaning",
-        packages: [
-          {
-            id: "kitchen-deep",
-            name: "Kitchen Deep Cleaning",
-            subtitle: "Focused oil, grease & grime removal",
-            price: 499,
-            duration: "90 mins",
-            inclusions: [
-              "Gas stove, hob & burner degreasing",
-              "Granite countertop, backsplash & sink descaling",
-              "Chimney exterior & exhaust fan oil-layer removal",
-              "Floor scrubbing & sanitization",
-            ],
-          },
-          {
-            id: "kitchen-modular",
-            name: "Modular Kitchen Deep Cleaning",
-            subtitle: "Up to 7 cabinets — interior & exterior detailing",
-            price: 1199,
-            duration: "2.5 – 3 hours",
-            popular: true,
-            inclusions: [
-              "Up to 7 modular cabinets cleaned (exterior & accessible interior)",
-              "Heavy grease removal from backsplash, hob & chimney",
-              "Sink, drain & appliance exterior wipe-down",
-              "Floor machine scrubbing & sanitization",
-            ],
-          },
-          {
-            id: "kitchen-large",
-            name: "Large Kitchen Deep Cleaning",
-            subtitle: "More than 7 cabinets + utility area",
-            price: 1699,
-            duration: "3.5 – 4 hours",
-            inclusions: [
-              "7+ modular cabinets & drawers detailed",
-              "Full stove, chimney exterior & backsplash degreasing",
-              "Dry balcony / utility sink & tile scrubbing",
-              "Complete floor sanitization",
-            ],
-          },
-        ],
+        packages: createKitchenPackages("kitchen"),
       },
       {
         id: "bathroom-subscription",
@@ -425,7 +498,7 @@ export const CITIES: Record<CityId, CityConfig> = {
         id: "faq-2",
         question: "What is included in the cleaning service?",
         answer:
-          "Inclusions depend on the service and package you choose. For example, Deep Washroom Cleaning covers machine tile scrubbing, hard-water stain removal, and fixture sanitization, while Flat Cleaning (Unfurnished & Fully Furnished) covers living room, bedrooms, kitchen, bathrooms, balcony, and floor scrubbing using a hand scrubbing machine wherever required. Full inclusions and exclusions are listed clearly before checkout.",
+          "Inclusions depend on the service and package you choose. For example, Deep Washroom Cleaning covers buffing machine floor scrubbing, hard-water stain removal, and touchpoint disinfection, while Flat Cleaning (Unfurnished & Fully Furnished) covers living room, bedrooms, kitchen, bathrooms, balcony, and floor scrubbing using a hand scrubbing machine wherever required. Full inclusions, exclusions, and optional add-ons are listed clearly before checkout.",
       },
       {
         id: "faq-3",
@@ -449,7 +522,7 @@ export const CITIES: Record<CityId, CityConfig> = {
         id: "faq-6",
         question: "How long does the cleaning take?",
         answer:
-          "A Deep Washroom Cleaning typically takes about 60 minutes per bathroom, Kitchen Deep Cleaning takes 90 minutes to 3.5 hours depending on cabinet count, and Flat Cleaning takes 3 to 9 hours depending on home size (1–4 BHK) and furnishing.",
+          "A Basic Washroom Cleaning takes about 30 minutes, Deep Washroom Cleaning takes about 1 hour per bathroom, Kitchen Deep Cleaning takes 1 to 4 hours depending on kitchen size and cabinets, and Flat Cleaning takes 3 to 9 hours depending on home size (1–4 BHK) and furnishing.",
       },
       {
         id: "faq-7",
@@ -538,34 +611,7 @@ export const CITIES: Record<CityId, CityConfig> = {
         image: "/images/service-bathroom.jpg",
         imageAlt: "Sparkling clean modern Indian bathroom with glass partition",
         ctaLabel: "Book Bathroom Cleaning",
-        packages: [
-          {
-            id: "blr-bath-basic",
-            name: "Basic Washroom Cleaning",
-            subtitle: "Quick manual surface refresh (without machines)",
-            price: 189,
-            duration: "35 – 45 mins",
-            inclusions: [
-              "WC, washbasin & tap surface cleaning",
-              "Floor mopping & drain clear-out",
-              "Mirror & basic tile wipe-down",
-            ],
-          },
-          {
-            id: "blr-bath-deep",
-            name: "Deep Washroom Cleaning (Per Bathroom)",
-            subtitle: "Machine-assisted hard water stain removal & sanitization",
-            price: 389,
-            duration: "60 mins",
-            popular: true,
-            inclusions: [
-              "Single-disc machine tile & grout scrubbing",
-              "Hard-water limescale removal from taps & glass partitions",
-              "Exhaust fan, geyser exterior & door sanitization",
-              "Eco-friendly disinfectant & odour neutralization",
-            ],
-          },
-        ],
+        packages: createBathroomPackages("blr-bath"),
       },
       {
         id: "kitchen-cleaning",
@@ -578,48 +624,7 @@ export const CITIES: Record<CityId, CityConfig> = {
         image: "/images/service-kitchen.jpg",
         imageAlt: "Clean modern Indian modular kitchen with granite counter",
         ctaLabel: "Book Kitchen Cleaning",
-        packages: [
-          {
-            id: "blr-kitchen-deep",
-            name: "Kitchen Deep Cleaning",
-            subtitle: "Focused oil, grease & grime removal",
-            price: 499,
-            duration: "90 mins",
-            inclusions: [
-              "Gas stove, hob & burner degreasing",
-              "Granite countertop, backsplash & sink descaling",
-              "Chimney exterior & exhaust fan oil-layer removal",
-              "Floor scrubbing & sanitization",
-            ],
-          },
-          {
-            id: "blr-kitchen-modular",
-            name: "Modular Kitchen Deep Cleaning",
-            subtitle: "Up to 7 cabinets — interior & exterior detailing",
-            price: 1199,
-            duration: "2.5 – 3 hours",
-            popular: true,
-            inclusions: [
-              "Up to 7 modular cabinets cleaned (exterior & accessible interior)",
-              "Heavy grease removal from backsplash, hob & chimney",
-              "Sink, drain & appliance exterior wipe-down",
-              "Floor machine scrubbing & sanitization",
-            ],
-          },
-          {
-            id: "blr-kitchen-large",
-            name: "Large Kitchen Deep Cleaning",
-            subtitle: "More than 7 cabinets + utility area",
-            price: 1699,
-            duration: "3.5 – 4 hours",
-            inclusions: [
-              "7+ modular cabinets & drawers detailed",
-              "Full stove, chimney exterior & backsplash degreasing",
-              "Utility balcony / sink & tile scrubbing",
-              "Complete floor sanitization",
-            ],
-          },
-        ],
+        packages: createKitchenPackages("blr-kitchen"),
       },
       {
         id: "bathroom-subscription",
@@ -718,7 +723,7 @@ export const CITIES: Record<CityId, CityConfig> = {
         id: "blr-faq-2",
         question: "What is included in the cleaning service?",
         answer:
-          "Inclusions depend on the service and package you choose. For example, Deep Washroom Cleaning covers machine tile scrubbing, hard-water stain removal, and fixture sanitization, while Flat Cleaning (Unfurnished & Fully Furnished) covers living room, bedrooms, kitchen, bathrooms, balcony, and floor scrubbing using a hand scrubbing machine wherever required. Full inclusions and exclusions are listed clearly before checkout.",
+          "Inclusions depend on the service and package you choose. For example, Deep Washroom Cleaning covers buffing machine floor scrubbing, hard-water stain removal, and touchpoint disinfection, while Flat Cleaning (Unfurnished & Fully Furnished) covers living room, bedrooms, kitchen, bathrooms, balcony, and floor scrubbing using a hand scrubbing machine wherever required. Full inclusions, exclusions, and optional add-ons are listed clearly before checkout.",
       },
       {
         id: "blr-faq-3",
@@ -742,7 +747,7 @@ export const CITIES: Record<CityId, CityConfig> = {
         id: "blr-faq-6",
         question: "How long does the cleaning take?",
         answer:
-          "A Deep Washroom Cleaning typically takes about 60 minutes per bathroom, Kitchen Deep Cleaning takes 90 minutes to 3.5 hours depending on cabinet count, and Flat Cleaning takes 3 to 9 hours depending on home size (1–4 BHK) and furnishing.",
+          "A Basic Washroom Cleaning takes about 30 minutes, Deep Washroom Cleaning takes about 1 hour per bathroom, Kitchen Deep Cleaning takes 1 to 4 hours depending on kitchen size and cabinets, and Flat Cleaning takes 3 to 9 hours depending on home size (1–4 BHK) and furnishing.",
       },
       {
         id: "blr-faq-7",

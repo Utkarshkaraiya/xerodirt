@@ -26,7 +26,7 @@ export const landingServices = [
     categoryRef: '/category/bathroom-cleaning',
     slugPrefix: 'bathroom-cleaning-services-in',
     icon: '🚿',
-    startingPrice: 289,
+    startingPrice: 189,
   },
   {
     id: 'flat-cleaning',
@@ -118,26 +118,26 @@ const areaContent = {
 
 const serviceContent = {
   'bathroom-cleaning': {
-    heroSubtext: (area) => `Sparkling clean bathrooms starting at just ₹289. Professional deep cleaning with machine-assisted stain removal, disinfection, and hard water deposit treatment in ${area}.`,
+    heroSubtext: (area) => `Sparkling clean bathrooms starting at just ₹189. Professional washroom cleaning with machine-assisted deep stain removal, disinfection, and hard water deposit treatment in ${area}.`,
     introParas: (area) => [
       `Looking for professional bathroom cleaning services in ${area}? Xerodirt provides expert washroom deep cleaning that eliminates stubborn hard water stains, soap scum, mold, and bacteria — leaving your bathroom hygienically clean and smelling fresh.`,
-      `Our trained professionals use commercial-grade equipment including buffing machines, eco-friendly cleaning solutions specifically formulated for Indian hard water conditions, and hospital-grade disinfectants. Every session covers your toilet, washbasin, tiles, taps, mirrors, and floor — inside and out.`,
-      `Whether you need a one-time deep clean to restore your bathroom or regular maintenance to keep it spotless, our flexible plans fit every budget. Book in under 60 seconds and our verified team arrives fully equipped — you don't need to provide anything.`,
+      `Our trained professionals use commercial-grade equipment including buffing machines, eco-friendly cleaning solutions specifically formulated for Indian hard water conditions, and hospital-grade disinfectants. Every deep cleaning session covers your toilet, washbasin, tiles, taps, mirrors, and floor — inside and out.`,
+      `Whether you need a quick basic upkeep clean (₹189) or a machine-assisted deep clean (₹389), our flexible plans fit every budget. Optional add-ons like exhaust fan cleaning (+₹49) and partition/shower glass cleaning (+₹49) are available too.`,
     ],
     pricingTiers: [
-      { name: 'Basic Bathroom Cleaning', price: 289, highlight: 'Quick surface cleaning without machines' },
-      { name: 'Deep Bathroom Cleaning', price: 389, highlight: 'Machine-assisted deep clean with stain removal', bestseller: true },
+      { name: 'Basic Washroom Cleaning', price: 189, highlight: '30 mins • Quick upkeep without machines (2 for ₹378)' },
+      { name: 'Deep Washroom Cleaning', price: 389, highlight: '1 hr • Machine-based deep clean (2 for ₹599)', bestseller: true },
     ],
     whyChoosePoints: (area) => [
       { icon: '🧹', title: 'Machine-Assisted Deep Clean', desc: `Our buffing machines remove tough tile stains and hard water deposits that manual cleaning simply can't handle — common in ${area}'s water supply.` },
       { icon: '🧴', title: 'Eco-Friendly Products', desc: 'Plant-based, biodegradable cleaning products that are safe for children, pets, and the environment — without compromising on cleaning power.' },
-      { icon: '⏱️', title: 'Done in 60 Minutes', desc: 'Our efficient team completes a thorough bathroom deep clean in about 60 minutes, minimizing disruption to your day.' },
+      { icon: '⏱️', title: 'Done in 30–60 Minutes', desc: 'Basic washroom cleaning takes 30 minutes and deep washroom cleaning takes about 1 hour, minimizing disruption to your day.' },
       { icon: '🛡️', title: 'Full Disinfection', desc: 'Hospital-grade sanitization of all touchpoints — toilet handles, taps, flush, and door handles — for complete peace of mind.' },
     ],
     localFaqs: (area) => [
-      { q: `What does bathroom cleaning service in ${area} include?`, a: `Our bathroom cleaning in ${area} covers deep cleaning of the toilet seat (inside & outside), washbasin, floor scrubbing, tile and grout cleaning, tap and mirror polishing, hard water stain removal, and full disinfection of all touchpoints. The deep clean option includes machine-assisted floor scrubbing.` },
-      { q: `How much does bathroom cleaning cost in ${area}?`, a: `Basic bathroom cleaning starts at ₹289 and deep bathroom cleaning with machine assistance starts at ₹389 in ${area}. No hidden charges — the price you see is the price you pay.` },
-      { q: `How long does a bathroom deep clean take in ${area}?`, a: `A professional bathroom deep clean typically takes 45-60 minutes depending on the size and condition of your washroom. Our team arrives fully equipped with all supplies and machines.` },
+      { q: `What does bathroom cleaning service in ${area} include?`, a: `Deep Washroom Cleaning in ${area} includes full washroom cleaning (toilet seat inside & outside), deep floor clean, sink, tiles, taps, mirrors, heavy stain & hard water deposit removal, buffing machine floor scrubbing, and disinfection of all touchpoints. Basic Washroom Cleaning covers toilet seat (inside & outside) and washbasin cleaning without machines.` },
+      { q: `How much does bathroom cleaning cost in ${area}?`, a: `Basic Washroom Cleaning starts at ₹189 (2 for ₹378) and Deep Washroom Cleaning with buffing machine starts at ₹389 (2 for ₹599) in ${area}. Optional add-ons include Exhaust fan cleaning (+₹49) and Partition/Shower glass cleaning (+₹49).` },
+      { q: `How long does a bathroom cleaning take in ${area}?`, a: `Basic Washroom Cleaning takes about 30 minutes and Deep Washroom Cleaning takes about 1 hour per washroom. Our team arrives fully equipped with all supplies and machines.` },
       { q: `Do I need to provide any cleaning supplies?`, a: `No! Our ${area} cleaning team brings all professional-grade cleaning supplies, machines, and equipment. You don't need to arrange anything.` },
       { q: `Can I book regular bathroom cleaning in ${area}?`, a: `Absolutely! We offer monthly subscription plans starting at ₹599/month for 3 scheduled cleaning visits. This is the most popular option among our ${area} customers for maintaining consistent washroom hygiene.` },
     ],
@@ -183,21 +183,21 @@ const serviceContent = {
       `We offer three tiers of kitchen cleaning in ${area}: standard kitchen cleaning for basic kitchens, modular kitchen deep cleaning for kitchens with up to 7 cabinets, and large kitchen cleaning for spacious kitchens with extensive cabinetry.`,
     ],
     pricingTiers: [
-      { name: 'Kitchen Deep Cleaning', price: 499, highlight: 'Platform, tiles, sink & floor cleaning' },
-      { name: 'Modular Kitchen Deep Cleaning', price: 1199, highlight: 'Includes cabinet cleaning (up to 7)', bestseller: true },
-      { name: 'Large Kitchen Deep Cleaning', price: 1699, highlight: 'For kitchens with 7+ cabinets' },
+      { name: 'Basic Kitchen Deep Cleaning', price: 499, highlight: '1–2 hrs • Platform, tiles, sink & floor cleaning' },
+      { name: 'Modular Kitchen Deep Cleaning', price: 1099, highlight: '2–3 hrs • Upto 7 cabinets/trollies', bestseller: true },
+      { name: 'Large Kitchen Deep Cleaning', price: 1699, highlight: '3–4 hrs • More than 7 cabinets' },
     ],
     whyChoosePoints: (area) => [
       { icon: '🍳', title: 'Heavy Degreasing', desc: `Indian cooking generates intense oil and grease buildup. Our commercial-grade degreasers cut through layers of accumulated grease that regular cleaning products can't touch.` },
       { icon: '🧽', title: 'Backsplash & Tile Scrubbing', desc: 'We deep scrub kitchen tiles and backsplash areas where grease splatters accumulate, restoring them to their original appearance.' },
       { icon: '🚰', title: 'Sink & Drainage Cleaning', desc: `Kitchen sinks and drains in ${area} homes often harbor bacteria and odors. We thoroughly clean and sanitize these critical areas.` },
-      { icon: '🗄️', title: 'Cabinet Deep Clean', desc: 'For modular kitchens, we clean inside and outside all cabinets and trolleys — removing food residue, pest traces, and accumulated grime.' },
+      { icon: '🗄️', title: 'Cabinet Deep Clean', desc: 'For modular and large kitchens, we clean inside and outside cabinets and trolleys — and removable trolleys are removed, cleaned, and refitted.' },
     ],
     localFaqs: (area) => [
-      { q: `How much does kitchen cleaning cost in ${area}?`, a: `Kitchen deep cleaning in ${area} starts at ₹499 for standard kitchens, ₹1,199 for modular kitchens (up to 7 cabinets), and ₹1,699 for large kitchens. All prices include professional cleaning supplies.` },
-      { q: `What does kitchen cleaning include?`, a: `Our kitchen cleaning covers deep cleaning of the platform & slab, sink & drainage, tiles/backsplash degreasing, and floor cleaning. Modular kitchen plans also include cabinet and trolley cleaning inside and out.` },
-      { q: `How long does kitchen deep cleaning take in ${area}?`, a: `Standard kitchen cleaning takes about 60-90 minutes. Modular kitchen cleaning takes 2-3 hours depending on the number of cabinets and level of grease buildup.` },
-      { q: `Do you clean kitchen appliances like chimney and fridge?`, a: `Chimney cleaning (₹299) and fridge cleaning (₹199-₹299) are available as separate mini services. You can add them to your kitchen cleaning booking for a complete kitchen overhaul.` },
+      { q: `How much does kitchen cleaning cost in ${area}?`, a: `Kitchen cleaning in ${area} starts at ₹499 for Basic Kitchen Deep Cleaning, ₹1,099 for Modular Kitchen Deep Cleaning (upto 7 cabinets/trollies), and ₹1,699 for Large Kitchen Deep Cleaning (more than 7 cabinets). Optional add-ons include Exhaust fan cleaning (+₹99) and Chimney deep cleaning (+₹299).` },
+      { q: `What does kitchen cleaning include?`, a: `Our kitchen cleaning covers deep cleaning of the platform & slab, sink & drainage, tiles/backsplash degreasing, and floor cleaning. Modular and Large kitchen plans also include cabinet/trolley cleaning inside and out (empty kitchen required before service).` },
+      { q: `How long does kitchen deep cleaning take in ${area}?`, a: `Basic Kitchen Deep Cleaning takes 1–2 hrs, Modular Kitchen Deep Cleaning takes 2–3 hrs, and Large Kitchen Deep Cleaning takes 3–4 hrs depending on grease buildup and cabinet count.` },
+      { q: `Do you clean kitchen appliances like chimney and exhaust fan?`, a: `Yes! Exhaust fan cleaning (+₹99) and Chimney deep cleaning (+₹299) are available as optional add-ons with any kitchen cleaning package. Appliance interiors (oven, microwave, refrigerator, etc.) are excluded from kitchen packages.` },
       { q: `Is kitchen cleaning safe for modular surfaces?`, a: `Absolutely. We use cleaning products specifically chosen to be effective on grease while being gentle on modular kitchen surfaces, laminates, and granite countertops. No abrasive chemicals that could damage your kitchen.` },
     ],
   },
@@ -225,7 +225,7 @@ const serviceContent = {
       { q: `What does each subscription visit include?`, a: `Each visit covers toilet seat cleaning (inside & outside), washbasin cleaning, floor cleaning, and basic fitting & touchpoint cleaning. It's hygiene maintenance cleaning — for deep cleaning with machines, you'd book our one-time deep cleaning service.` },
       { q: `Can I cancel or pause my subscription?`, a: `Yes, you can pause or cancel your subscription at any time. We believe in earning your business every month, not locking you into long contracts.` },
       { q: `How much does a cleaning subscription cost in ${area}?`, a: `Monthly subscription plans in ${area} start at ₹599/month for 1 washroom, ₹1099/month for 2 washrooms, and ₹1,599/month for 3 washrooms. That's 3 professional cleaning visits per month.` },
-      { q: `Is this different from deep bathroom cleaning?`, a: `Yes. Subscription visits are hygiene maintenance cleans — regular cleaning to keep things consistently clean. Deep cleaning (₹289-₹389) uses machines and heavy-duty products for thorough stain removal and restoration. We recommend a deep clean first, then subscription for ongoing maintenance.` },
+      { q: `Is this different from deep bathroom cleaning?`, a: `Yes. Subscription visits are hygiene maintenance cleans — regular cleaning to keep things consistently clean. One-time washroom cleaning (₹189–₹389) includes Basic upkeep and machine-assisted Deep cleaning for thorough stain removal and restoration. We recommend a deep clean first, then subscription for ongoing maintenance.` },
     ],
   },
 };

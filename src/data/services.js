@@ -3,49 +3,71 @@ export const services = [
     id: 'bathroom-cleaning',
     name: 'Bathroom Cleaning',
     shortDesc: 'Sparkling clean bathrooms with professional deep cleaning.',
-    startingPrice: 289,
+    startingPrice: 189,
     unit: '',
     image: '/images/toilet1.jpg',
     heroImage: '/images/ws1.png',
     icon: '🚿',
     tiers: [
-
       {
-        name: 'Deep Bathroom Cleaning', price: 389, description: 'Machine-assisted deep cleaning to remove stains, grime, and bacteria for complete sanitation.',
+        name: 'Deep Washroom Cleaning',
+        price: 389,
+        originalPrice: 699,
+        duration: '1 hr',
+        popular: true,
+        description:
+          'Machine-based cleaning may be affected due to heavy rainfall and necessary safety precautions for our team.',
         subdescription: 'Machine-based deep cleaning.',
-
+        tip: 'Add 1 more washroom for only +₹210 extra! (2 for ₹599)',
+        addons: [
+          { id: 'exhaust-fan', name: 'Exhaust fan cleaning', price: 49 },
+          { id: 'partition-glass', name: 'Partition/Shower glass cleaning', price: 49 },
+        ],
         details: {
           pros: [
-            'Full washroom cleaning including toilet seat (inside and outside).',
-            'Deep floor clean, sink, tiles, taps, mirrors.',
-            'Heavy stain and hard water deposit removal from tiles, fittings, and grout lines.',
-            'Buffing machine used for deep floor scrubbing.',
-            'Disinfection of all touchpoints — handles, taps, andflush areas.'
+            'Full washroom cleaning including toilet seat (inside and outside)',
+            'Deep floor clean, sink, tiles, taps, mirrors',
+            'Heavy stain and hard water deposit removal from tiles, fittings, and grout lines',
+            'Buffing machine used for deep floor scrubbing',
+            'Disinfection of all touchpoints — handles, taps, and flush areas',
           ],
           cons: [
             'Acid damage, permanent stains, or etched surfaces',
             'Ceiling cleaning',
             'Shower glass cleaning',
-            'Heavy mineral restoration'
-          ]
-        }
+            'Heavy mineral restoration',
+            'Cement and Paint Marks',
+          ],
+        },
       },
       {
-        name: 'Basic Bathroom Cleaning', price: 289, description: 'Surface cleaning, mopping, mirror cleaning, fixture polishing',
-        subdescription: 'Quick and essential cleaning without machines.',
+        name: 'Basic Washroom Cleaning',
+        price: 189,
+        originalPrice: 399,
+        duration: '30 mins',
+        description:
+          'Quick and essential cleaning without machines — ideal for daily upkeep.',
+        subdescription:
+          'Quick and essential cleaning without machines — ideal for daily upkeep.',
+        tip: 'Add 1 more washroom for only +₹189 extra! (2 for ₹378)',
+        addons: [
+          { id: 'exhaust-fan', name: 'Exhaust fan cleaning', price: 49 },
+          { id: 'partition-glass', name: 'Partition/Shower glass cleaning', price: 49 },
+        ],
         details: {
           pros: [
             'Toilet seat cleaning (inside & outside)',
-            'Washbasin cleaning'
+            'Washbasin cleaning',
           ],
           cons: [
             'Machine cleaning',
             'Hard stain removal',
-            'Shower glass cleaning',
-            'Tile scrubbing,floor scrubbing',
-            'Acid damage, permanent stains, or etched surfaces'
-          ]
-        }
+            'Shower marks and glass cleaning',
+            'Tile scrubbing, floor scrubbing',
+            'Acid damage, permanent stains, or etched surfaces',
+            'Cement and Paint Marks',
+          ],
+        },
       },
     ],
   },
@@ -418,61 +440,93 @@ export const services = [
     icon: '🍳',
     tiers: [
       {
-        name: 'Kitchen Deep Cleaning', price: 499, description: 'Complete cleaning of kitchen surfaces to remove oil, grease, and dirt, ensuring a clean and hygienic cooking space.',
-        subdescription: 'Thorough oil, grease & hygiene-focused cleaning for empty kitchens.',
+        name: 'Basic Kitchen Deep Cleaning',
+        price: 499,
+        originalPrice: 1299,
+        duration: '1-2 hrs',
+        description:
+          'Thorough oil, grease & hygiene-focused cleaning for empty kitchens.',
+        subdescription:
+          'Thorough oil, grease & hygiene-focused cleaning for empty kitchens.',
+        addons: [
+          { id: 'exhaust-fan', name: 'Exhaust fan cleaning', price: 99 },
+          { id: 'chimney-deep', name: 'Chimney deep cleaning', price: 299 },
+        ],
         details: {
           pros: [
-            'Deep cleaning of kitchen platform & slab.',
-            'Sink & drainage area cleaning.',
-            'Tiles / backsplash degreasing and scrubbing.',
-            'Floor deep cleaning and mopping.'
+            'Deep cleaning of kitchen platform & slab',
+            'Sink & drainage area cleaning',
+            'Tiles / backsplash degreasing and scrubbing',
+            'Floor deep cleaning and mopping',
           ],
           cons: [
-            'kitchen trolleys and cabinets (inside & outside)',
+            'Kitchen trolleys and cabinets (inside & outside)',
             'Appliance interior cleaning (oven, microwave, refrigerator, etc.)',
             'Stove, chimney exterior or interior cleaning',
             'Acid damage, permanent stains, or etched surfaces',
-            'Repair, polishing, or replacement work'
-          ]
-        }
+            'Repair, polishing, or replacement work',
+          ],
+        },
       },
       {
-        name: 'Modular Kitchen Deep Cleaning', price: 1199, description: 'Intensive removal of oil, grease, and food residue from all key modular kitchen surfaces for a hygienic cooking space. Upto 7 cabinets.',
-        subdescription: 'Oil & grease removal.',
+        name: 'Modular Kitchen Deep Cleaning',
+        price: 1099,
+        originalPrice: 1999,
+        duration: '2-3 hrs',
+        popular: true,
+        scopeNote: 'Empty Kitchen required before service.',
+        description:
+          'Intensive removal of oil, grease, and food residue from modular kitchens (Upto 7 Cabinets/Trollies).',
+        subdescription: 'Upto 7 Cabinets/Trollies.',
+        addons: [
+          { id: 'exhaust-fan', name: 'Exhaust fan cleaning', price: 99 },
+          { id: 'chimney-deep', name: 'Chimney deep cleaning', price: 299 },
+        ],
         details: {
           pros: [
-            'Platform & slab deep cleaning.',
-            'Sink & drainage area cleaning.',
-            'Tiles / backsplash degreasing.',
-            'Cabinet & trolley cleaning (inside & outside).',
-            'If the kitchen trolley is removable, we will remove, clean, and refit it.',
-            'Floor cleaning.'
+            'Platform & slab deep cleaning',
+            'Sink & drainage area cleaning',
+            'Tiles / backsplash degreasing',
+            'Cabinet/trolley cleaning (inside & outside)',
+            'If the kitchen trolley is removable, we will remove, clean, and refit it',
+            'Floor cleaning',
           ],
           cons: [
-            'Appliance interior',
-            'Stove, chimney exterior cleaning.',
-            'Acid damage, permanent stains, or etched surfaces'
-          ]
-        }
+            'Empty Kitchen required before service. Appliance interior',
+            'Stove, chimney exterior cleaning',
+            'Acid damage, permanent stains, or etched surfaces',
+          ],
+        },
       },
       {
-        name: 'Large Kitchen Deep Cleaning', price: 1699, description: 'Comprehensive deep cleaning for large kitchens, removing heavy oil, grease, and dirt buildup from all major surfaces to restore hygiene and shine. More than 7 cabinets.',
-        subdescription: 'Intensive degreasing & deep cleaning solution designed for spacious kitchens.',
+        name: 'Large Kitchen Deep Cleaning',
+        price: 1699,
+        originalPrice: 2499,
+        duration: '3-4 hrs',
+        scopeNote: 'Empty Kitchen required before service.',
+        description:
+          'Comprehensive deep cleaning for large kitchens, removing heavy oil, grease, and dirt buildup from all major surfaces to restore hygiene and shine. More than 7 cabinets. Intensive degreasing & deep cleaning solution designed for spacious kitchens.',
+        subdescription:
+          'More than 7 cabinets. Intensive degreasing & deep cleaning solution designed for spacious kitchens.',
+        addons: [
+          { id: 'exhaust-fan', name: 'Exhaust fan cleaning', price: 99 },
+          { id: 'chimney-deep', name: 'Chimney deep cleaning', price: 299 },
+        ],
         details: {
           pros: [
-            'Deep cleaning of kitchen platform & slab.',
-            'Sink & drainage area cleaning.',
-            'Tiles / backsplash degreasing and scrubbing.',
-            'Floor deep cleaning and mopping.'
+            'Deep cleaning of kitchen platform & slab',
+            'Sink & drainage area cleaning',
+            'Tiles / backsplash degreasing and scrubbing',
+            'Floor deep cleaning and mopping',
+            'Kitchen trolleys/cabinets (inside & outside)',
           ],
           cons: [
-            'kitchen trolleys and cabinets (inside & outside)',
-            'Appliance interior cleaning (oven, microwave, refrigerator, etc.)',
+            'Empty Kitchen required before service. Appliance interior cleaning (oven, microwave, refrigerator, etc.)',
             'Stove, chimney exterior or interior cleaning',
             'Acid damage, permanent stains, or etched surfaces',
-            'Repair, polishing, or replacement work'
-          ]
-        }
+            'Repair, polishing, or replacement work',
+          ],
+        },
       },
     ],
   },
@@ -1062,7 +1116,7 @@ export const faqs = [
   },
   {
     question: 'How long does a typical cleaning session take?',
-    answer: 'It depends on the service. A basic washroom cleaning takes about 45-60 minutes, while a full flat cleaning can take 3-9 hours depending on the size (1–4 BHK) and furnishing. We\'ll give you an estimate when you book.',
+    answer: 'It depends on the service. A basic washroom cleaning takes about 30 minutes, deep washroom cleaning takes about 1 hr, kitchen cleaning takes 1–4 hours depending on kitchen size and cabinets, and a full flat cleaning can take 3–9 hours depending on the size (1–4 BHK) and furnishing. We\'ll give you an estimate when you book.',
   },
   {
     question: 'Do I need to provide any cleaning supplies?',

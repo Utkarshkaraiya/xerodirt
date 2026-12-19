@@ -15,6 +15,7 @@ import {
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
+  Lightbulb,
   Sparkles,
   CreditCard,
   Crown,
@@ -966,6 +967,12 @@ export default function BookingCheckoutSection({
                             <p className="mt-0.5 text-xs text-[#777D77]">
                               {pkg.subtitle} &bull; Est. {pkg.duration}
                             </p>
+                            {pkg.tip && (
+                              <p className="mt-2 inline-flex items-start gap-1.5 rounded-lg bg-[#DCE9DD]/60 px-2.5 py-1 text-[11px] font-semibold text-[#174C38]">
+                                <Lightbulb className="mt-0.5 h-3 w-3 shrink-0 text-[#174C38]" />
+                                <span>Tip: {pkg.tip}</span>
+                              </p>
+                            )}
                           </div>
 
                           <div className="text-right">

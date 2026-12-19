@@ -21,6 +21,7 @@ export interface ServicePackage {
   originalPrice?: number;
   isPricePlaceholder?: boolean;
   duration: string;
+  tip?: string;
   scopeNote?: string;
   furnishing?: "unfurnished" | "furnished";
   bhk?: "1bhk" | "2bhk" | "3bhk" | "4bhk";
