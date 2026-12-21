@@ -127,7 +127,7 @@ export interface PendingPaymentSession {
 
 export const DEFAULT_PAYMENT_RULES: PaymentRulesConfig = {
   enabled: true,
-  minOnlinePaymentThreshold: 1997,
+  minOnlinePaymentThreshold: 0,
   highValueThreshold: 1999,
   advancePercentage: 10,
   loadedFromServer: false,
@@ -291,10 +291,10 @@ export function computePaymentOptionsSummary(
   const safeTotal = Math.max(0, Math.round(baseTotal));
   const { paymentRules, onlineDiscount } = config;
 
-  const onlineAllowed =
-    paymentRules.enabled && safeTotal >= paymentRules.minOnlinePaymentThreshold;
-  const advanceAllowed =
-    onlineAllowed && safeTotal > paymentRules.highValueThreshold;
+  // Online payment (at least 10% advance) is mandatory for all positive order totals,
+  // including amounts below minOnlinePaymentThreshold (e.g. ₹1,997).
+  const onlineAllowed = paymentRules.enabled && safeTotal > 0;
+  const advanceAllowed = onlineAllowed;
   const isVipPriorityEligible =
     onlineAllowed && safeTotal > paymentRules.highValueThreshold;
 
@@ -302,7 +302,7 @@ export function computePaymentOptionsSummary(
     ? evaluateOnlineDiscount(safeTotal, serviceIdentifiers, onlineDiscount)
     : { discountAmount: 0, label: null, rule: null };
 
-  const advancePercentage = paymentRules.advancePercentage;
+  const advancePercentage = Math.max(10, paymentRules.advancePercentage);
   const advanceAmount = advanceAllowed
     ? Math.max(1, Math.round((safeTotal * advancePercentage) / 100))
     : 0;

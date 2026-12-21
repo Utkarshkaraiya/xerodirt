@@ -50,8 +50,10 @@ declare global {
   }
 }
 
-const META_EVENT_MAP: Record<AnalyticsEventName, string> = {
-  page_view: "PageView",
+// Note: `page_view` is intentionally omitted — Meta Pixel's base snippet in
+// `src/app/(main)/layout.js` and `src/pune/components/LandingShell.tsx` already
+// fires `fbq('track', 'PageView')` once per document load.
+const META_EVENT_MAP: Partial<Record<AnalyticsEventName, string>> = {
   view_service: "ViewContent",
   select_service: "CustomizeProduct",
   select_package: "AddToCart",
@@ -83,7 +85,9 @@ export function trackEvent(
   // 2. Meta Pixel (fbq)
   if (typeof window.fbq === "function") {
     const metaEvent = META_EVENT_MAP[eventName];
-    window.fbq("track", metaEvent, enrichedPayload);
+    if (metaEvent) {
+      window.fbq("track", metaEvent, enrichedPayload);
+    }
   }
 
   // 3. Push to dataLayer for GTM / Meta CAPI server forwarding

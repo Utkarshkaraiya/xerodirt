@@ -303,6 +303,9 @@ export default function BookingCheckoutSection({
   // Derive valid effective payment mode from rules + user choice
   const effectivePaymentMode: SelectedPaymentMode = useMemo(() => {
     if (!paymentOptions.onlineAllowed) return "pay_after_service";
+    if (selectedPaymentMode === "pay_after_service") {
+      return paymentOptions.advanceAllowed ? "advance" : "full";
+    }
     if (selectedPaymentMode === "advance" && !paymentOptions.advanceAllowed) {
       return "full";
     }
@@ -1598,7 +1601,10 @@ export default function BookingCheckoutSection({
                                 <p className="mt-0.5 text-[11px] text-[#777D77]">
                                   Pay &#8377;
                                   {paymentOptions.advanceRemainingBalance.toLocaleString("en-IN")}{" "}
-                                  after service (no online discount)
+                                  after service
+                                  {paymentOptions.fullDiscountAmount > 0
+                                    ? " (no online discount)"
+                                    : ""}
                                 </p>
                               </div>
                             </div>
@@ -1610,36 +1616,10 @@ export default function BookingCheckoutSection({
                         </button>
                       )}
 
-                      {/* Pay After Service */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedPaymentMode("pay_after_service");
-                          setFormError(null);
-                        }}
-                        className={`w-full cursor-pointer rounded-2xl border p-3.5 text-left transition-all ${
-                          effectivePaymentMode === "pay_after_service"
-                            ? "border-[#174C38] bg-[#DCE9DD]/45 ring-1 ring-[#174C38]"
-                            : "border-[#202520]/12 bg-[#F8F7F1]/60 hover:border-[#174C38]/50"
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-start gap-2.5">
-                            <Wallet className="mt-0.5 h-4 w-4 shrink-0 text-[#174C38]" />
-                            <div>
-                              <p className="text-xs font-bold text-[#202520]">
-                                Pay After Service
-                              </p>
-                              <p className="mt-0.5 text-[11px] text-[#777D77]">
-                                Cash, UPI, or Card after cleaning is complete
-                              </p>
-                            </div>
-                          </div>
-                          <p className="text-sm font-extrabold text-[#174C38]">
-                            &#8377;0 now
-                          </p>
-                        </div>
-                      </button>
+                      <p className="px-1 text-[11px] text-[#777D77]">
+                        Minimum {paymentOptions.advancePercentage}% advance payment
+                        is required to confirm your booking.
+                      </p>
                     </div>
                   ) : (
                     <div className="rounded-2xl border border-[#174C38]/20 bg-[#DCE9DD]/35 p-4">
@@ -1654,16 +1634,6 @@ export default function BookingCheckoutSection({
                             {baseTotal.toLocaleString("en-IN")} via Cash, UPI, or
                             Card once your cleaning is completed.
                           </p>
-                          {paymentConfig.paymentRules.enabled && (
-                            <p className="mt-1.5 text-[11px] text-[#777D77]">
-                              Online payment via PhonePe is available for orders of
-                              &#8377;
-                              {paymentConfig.paymentRules.minOnlinePaymentThreshold.toLocaleString(
-                                "en-IN"
-                              )}{" "}
-                              or more.
-                            </p>
-                          )}
                         </div>
                       </div>
                     </div>

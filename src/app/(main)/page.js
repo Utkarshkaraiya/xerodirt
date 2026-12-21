@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -40,7 +40,11 @@ export default function HomePage() {
 
   const city = CITIES[cityId];
 
+  const pageViewTrackedRef = useRef(false);
+
   useEffect(() => {
+    if (pageViewTrackedRef.current) return;
+    pageViewTrackedRef.current = true;
     trackEvent('page_view', { city: city.name, page: 'home' });
   }, [city.name]);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { CITIES } from "@/pune/config/cities";
 import { CityId, ServiceId } from "@/pune/types/booking";
 import { trackEvent } from "@/pune/lib/analytics";
@@ -31,7 +31,11 @@ export default function CityLandingPage({
 
   const city = CITIES[cityId];
 
+  const pageViewTrackedRef = useRef(false);
+
   useEffect(() => {
+    if (pageViewTrackedRef.current) return;
+    pageViewTrackedRef.current = true;
     trackEvent("page_view", { city: city.name });
   }, [city.name]);
 

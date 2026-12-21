@@ -47,8 +47,11 @@ export default function LandingShell({
           t.src=v;s=b.getElementsByTagName(e)[0];
           s.parentNode.insertBefore(t,s)}(window, document,'script',
           'https://connect.facebook.net/en_US/fbevents.js');
-          fbq('init', '4293199580939619');
-          fbq('track', 'PageView');
+          if (!window.__xdMetaPixelInitialized) {
+            window.__xdMetaPixelInitialized = true;
+            fbq('init', '4293199580939619');
+            fbq('track', 'PageView');
+          }
         `,
           }}
         />
