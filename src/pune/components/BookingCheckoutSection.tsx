@@ -164,6 +164,9 @@ export default function BookingCheckoutSection({
   const [processingLabel, setProcessingLabel] = useState<string>(
     "Confirming Booking..."
   );
+  const [processingMode, setProcessingMode] = useState<
+    "online" | "pay_after_service" | null
+  >(null);
 
   const [checkoutStage, setCheckoutStage] = useState<
     "configure" | "processing" | "confirmed"
@@ -180,6 +183,8 @@ export default function BookingCheckoutSection({
     fingerprint: string;
     order: CreatedOrderResult;
   } | null>(null);
+  const bookPayClickTrackedRef = useRef(false);
+  const submitModeOverrideRef = useRef<SelectedPaymentMode | null>(null);
 
   // Subscribe to Firebase Auth state
   useEffect(() => {
@@ -411,8 +416,51 @@ export default function BookingCheckoutSection({
     });
   };
 
+  const trackBookPayClick = (modeOverride?: SelectedPaymentMode) => {
+    const mode = modeOverride || effectivePaymentMode;
+    const payload = {
+      city: city.name,
+      serviceId: currentService.id,
+      serviceName: currentService.name,
+      packageId: selectedPackage.id,
+      packageName: selectedPackage.name,
+      value: mode === "pay_after_service" ? baseTotal : dueNowAmount || baseTotal,
+      paymentMode: mode,
+    };
+    trackEvent("initiate_checkout", payload);
+    trackEvent("add_payment_info", payload);
+  };
+
+  const handleBookPayClick = () => {
+    submitModeOverrideRef.current = null;
+    bookPayClickTrackedRef.current = true;
+    trackBookPayClick();
+    // Reset on next macrotask in case native HTML5 validation blocks onSubmit
+    window.setTimeout(() => {
+      bookPayClickTrackedRef.current = false;
+    }, 0);
+  };
+
+  const handlePayAfterServiceClick = () => {
+    submitModeOverrideRef.current = "pay_after_service";
+    bookPayClickTrackedRef.current = true;
+    trackBookPayClick("pay_after_service");
+    // Reset on next macrotask in case native HTML5 validation blocks onSubmit
+    window.setTimeout(() => {
+      submitModeOverrideRef.current = null;
+      bookPayClickTrackedRef.current = false;
+    }, 0);
+  };
+
   const handleSubmitBooking = async (e: React.FormEvent) => {
     e.preventDefault();
+    const submitPaymentMode: SelectedPaymentMode =
+      submitModeOverrideRef.current || effectivePaymentMode;
+    submitModeOverrideRef.current = null;
+    if (!bookPayClickTrackedRef.current) {
+      trackBookPayClick(submitPaymentMode);
+    }
+    bookPayClickTrackedRef.current = false;
     setFormError(null);
 
     if (!customerName.trim() || customerName.trim().length < 2) {
@@ -452,7 +500,7 @@ export default function BookingCheckoutSection({
     }
 
     const useFirestoreFlow =
-      effectivePaymentMode !== "pay_after_service" || Boolean(authUser);
+      submitPaymentMode !== "pay_after_service" || Boolean(authUser);
 
     if (useFirestoreFlow && !/^\d{6}$/.test(cleanPincode)) {
       setFormError("Please enter a 6-digit PIN code to complete your booking.");
@@ -499,20 +547,13 @@ export default function BookingCheckoutSection({
       cleanPhone,
       addressLine.trim().toLowerCase(),
       cleanPincode,
-      effectivePaymentMode,
+      submitPaymentMode,
       authUser?.uid || "guest",
     ].join("|");
 
-    trackEvent("initiate_checkout", {
-      city: city.name,
-      serviceId: currentService.id,
-      packageId: selectedPackage.id,
-      value: dueNowAmount || baseTotal,
-      paymentMode: effectivePaymentMode,
-    });
-
     // === ONLINE PAYMENT FLOW (PhonePe via Firestore order + Cloud Function) ===
-    if (effectivePaymentMode !== "pay_after_service") {
+    if (submitPaymentMode !== "pay_after_service") {
+      setProcessingMode("online");
       setCheckoutStage("processing");
       setProcessingLabel("Creating your booking...");
 
@@ -548,7 +589,7 @@ export default function BookingCheckoutSection({
             preferredSlot: selectedSlot,
             scheduledDate: selectedDate,
             paymentType:
-              effectivePaymentMode === "full"
+              submitPaymentMode === "full"
                 ? "full_online"
                 : "partial_advance",
           });
@@ -564,7 +605,7 @@ export default function BookingCheckoutSection({
 
         const initRes = await initiatePhonePePayment({
           orderId: createdOrder.orderId,
-          paymentChoice: effectivePaymentMode,
+          paymentChoice: submitPaymentMode,
           redirectUrl,
         });
 
@@ -575,12 +616,12 @@ export default function BookingCheckoutSection({
         savePendingPayment({
           orderId: createdOrder.orderId,
           merchantTransactionId,
-          paymentChoice: effectivePaymentMode,
+          paymentChoice: submitPaymentMode,
           amount: amountToCharge,
           totalOrderAmount: baseTotal,
           discountAmount: appliedDiscount,
           remainingBalanceAfterPayment:
-            effectivePaymentMode === "full"
+            submitPaymentMode === "full"
               ? 0
               : Math.max(0, baseTotal - amountToCharge),
           city: city.id,
@@ -605,6 +646,7 @@ export default function BookingCheckoutSection({
 
         window.location.href = initRes.redirectUrl!;
       } catch (err) {
+        setProcessingMode(null);
         setCheckoutStage("configure");
         const message =
           err instanceof Error
@@ -616,6 +658,7 @@ export default function BookingCheckoutSection({
     }
 
     // === PAY AFTER SERVICE (Signed-in -> Firestore order, Guest -> /api/bookings) ===
+    setProcessingMode("pay_after_service");
     setCheckoutStage("processing");
     setProcessingLabel("Confirming Booking...");
 
@@ -661,6 +704,7 @@ export default function BookingCheckoutSection({
         setBookingResult(confirmed);
         setCopiedPin(false);
         pendingOrderRef.current = null;
+        setProcessingMode(null);
         setCheckoutStage("confirmed");
 
         trackEvent("purchase", {
@@ -674,6 +718,7 @@ export default function BookingCheckoutSection({
           isSimulated: false,
         });
       } catch (err) {
+        setProcessingMode(null);
         setCheckoutStage("configure");
         setFormError(
           err instanceof Error
@@ -719,6 +764,7 @@ export default function BookingCheckoutSection({
       const data = await response.json().catch(() => ({}));
 
       if (!response.ok || !data?.success) {
+        setProcessingMode(null);
         setCheckoutStage("configure");
         setFormError(
           data?.error ||
@@ -742,6 +788,7 @@ export default function BookingCheckoutSection({
       setBookingResult(confirmed);
       setCopiedPin(false);
       idempotencyRef.current = null;
+      setProcessingMode(null);
       setCheckoutStage("confirmed");
 
       // Fire purchase ONLY after backend confirms the booking.
@@ -756,6 +803,7 @@ export default function BookingCheckoutSection({
         isSimulated: false,
       });
     } catch {
+      setProcessingMode(null);
       setCheckoutStage("configure");
       setFormError(
         "Unable to connect right now. Please check your internet connection and try again."
@@ -778,6 +826,7 @@ export default function BookingCheckoutSection({
 
   const resetBooking = () => {
     setCheckoutStage("configure");
+    setProcessingMode(null);
     setBookingResult(null);
     setCopiedPin(false);
     setFormError(null);
@@ -1615,11 +1664,6 @@ export default function BookingCheckoutSection({
                           </div>
                         </button>
                       )}
-
-                      <p className="px-1 text-[11px] text-[#777D77]">
-                        Minimum {paymentOptions.advancePercentage}% advance payment
-                        is required to confirm your booking.
-                      </p>
                     </div>
                   ) : (
                     <div className="rounded-2xl border border-[#174C38]/20 bg-[#DCE9DD]/35 p-4">
@@ -1652,10 +1696,12 @@ export default function BookingCheckoutSection({
 
                 <button
                   type="submit"
+                  onClick={handleBookPayClick}
                   disabled={checkoutStage === "processing"}
                   className="mt-6 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#174C38] py-4 text-base font-bold text-white shadow-md transition-all hover:bg-[#113A2A] disabled:opacity-70"
                 >
-                  {checkoutStage === "processing" ? (
+                  {checkoutStage === "processing" &&
+                  processingMode !== "pay_after_service" ? (
                     <>
                       <Loader2 className="h-5 w-5 animate-spin" />
                       {processingLabel}
@@ -1678,6 +1724,28 @@ export default function BookingCheckoutSection({
                     </>
                   )}
                 </button>
+
+                {paymentOptions.onlineAllowed && (
+                  <button
+                    type="submit"
+                    onClick={handlePayAfterServiceClick}
+                    disabled={checkoutStage === "processing"}
+                    className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border-2 border-[#174C38] bg-white py-3.5 text-base font-bold text-[#174C38] transition-all hover:bg-[#DCE9DD]/40 disabled:opacity-70"
+                  >
+                    {checkoutStage === "processing" &&
+                    processingMode === "pay_after_service" ? (
+                      <>
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        {processingLabel}
+                      </>
+                    ) : (
+                      <>
+                        <Wallet className="h-5 w-5" />
+                        Pay After Service
+                      </>
+                    )}
+                  </button>
+                )}
 
                 <div className="mt-4 flex items-center justify-center gap-1.5 text-center text-[11px] text-[#777D77]">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#174C38]" />
